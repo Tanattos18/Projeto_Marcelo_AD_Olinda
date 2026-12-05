@@ -126,7 +126,7 @@ export class AuthService {
       data: { usuarioId: u.id, tokenHash: hash, familia, expiraEm: new Date(Date.now() + REFRESH_DIAS * 86_400_000) },
     });
     return {
-      accessToken: this.jwt.sign({ sub: u.id, perfil: u.perfil }),
+      accessToken: this.jwt.sign({ sub: u.id, perfil: u.perfil, ...(u.clienteId && { cli: u.clienteId }) }),
       refreshToken: token,
       usuario: publico(u),
     };

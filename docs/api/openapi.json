@@ -309,6 +309,30 @@
         ]
       }
     },
+    "/v1/portal-convites/aceitar": {
+      "post": {
+        "operationId": "PortalConvitesController_aceitar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AceitarConviteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PortalConvites"
+        ]
+      }
+    },
     "/v1/portal-convites/validar/{token}": {
       "get": {
         "operationId": "PortalConvitesController_validar",
@@ -2538,6 +2562,316 @@
           "WhatsApp"
         ]
       }
+    },
+    "/v1/portal/resumo": {
+      "get": {
+        "operationId": "PortalController_resumo",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
+    "/v1/portal/chamados": {
+      "get": {
+        "operationId": "PortalController_listarChamados",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portal"
+        ]
+      },
+      "post": {
+        "operationId": "PortalController_abrir",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbrirChamadoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
+    "/v1/portal/chamados/{id}/anexos": {
+      "post": {
+        "operationId": "PortalController_anexar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
+    "/v1/portal/chamados/{id}": {
+      "get": {
+        "operationId": "PortalController_chamado",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
+    "/v1/portal/chamados/{id}/anexos/{anexoId}": {
+      "get": {
+        "operationId": "PortalController_anexo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "anexoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
+    "/v1/portal/chamados/{id}/comentarios": {
+      "post": {
+        "operationId": "PortalController_comentar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComentarioDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
+    "/v1/portal/equipamentos": {
+      "get": {
+        "operationId": "PortalController_equipamentos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
+    "/v1/portal/orcamentos": {
+      "get": {
+        "operationId": "PortalController_orcamentosLista",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
+    "/v1/portal/orcamentos/{id}/aprovar": {
+      "post": {
+        "operationId": "PortalController_aprovar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
+    "/v1/portal/orcamentos/{id}/reprovar": {
+      "post": {
+        "operationId": "PortalController_reprovar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MotivoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
+    "/v1/portal/nfse": {
+      "get": {
+        "operationId": "PortalController_nfse",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
+    "/v1/portal/documentos/{tipo}/{id}": {
+      "get": {
+        "operationId": "PortalController_documento",
+        "parameters": [
+          {
+            "name": "tipo",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Portal"
+        ]
+      }
     }
   },
   "info": {
@@ -2586,6 +2920,10 @@
         "properties": {}
       },
       "CriarConviteDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AceitarConviteDto": {
         "type": "object",
         "properties": {}
       },
@@ -2742,6 +3080,10 @@
         "properties": {}
       },
       "EnviarDocumentoDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AbrirChamadoDto": {
         "type": "object",
         "properties": {}
       }

@@ -1,4 +1,5 @@
 import { LogOut } from 'lucide-react';
+import { redirect } from 'next/navigation';
 import { PERFIL_LABEL, type UsuarioPublico } from '@refrigeracao/shared';
 import { api } from '@/lib/api';
 import { logoutAction } from '@/app/actions';
@@ -10,6 +11,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     api<UsuarioPublico>('/auth/me'),
     api<{ nomeFantasia: string }>('/empresa-config'),
   ]);
+  // Cliente do portal nunca vê o painel interno (seção 5.8).
+  if (eu.perfil === 'cliente_portal') redirect('/portal');
 
   return (
     <div className="min-h-screen">

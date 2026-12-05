@@ -21,6 +21,9 @@ class AlterarUsuarioDto {
   @IsOptional() @IsBoolean() ativo?: boolean;
 }
 
+const portalSoPorConvite = () =>
+  new AppError(HttpStatus.UNPROCESSABLE_ENTITY, 'PORTAL_SO_POR_CONVITE', 'Login de cliente é criado pelo convite do portal (na ficha do cliente).');
+
 @Injectable()
 export class UsuariosService {
   constructor(
@@ -34,6 +37,7 @@ export class UsuariosService {
   }
 
   async criar(dto: CriarUsuarioDto, autorId: string) {
+    if (dto.perfil === 'cliente_portal') throw portalSoPorConvite();
     const senhaHash = await hashSenha(dto.senha);
     return this.prisma.$transaction(async (tx) => {
       const u = await tx.usuario.create({
@@ -45,12 +49,14 @@ export class UsuariosService {
   }
 
   async alterar(id: string, dto: AlterarUsuarioDto, autorId: string) {
+    if (dto.perfil === 'cliente_portal') throw portalSoPorConvite();
     // Evita o admin se trancar fora do sistema.
     if (id === autorId && (dto.ativo === false || (dto.perfil && dto.perfil !== 'admin'))) {
       throw new AppError(HttpStatus.UNPROCESSABLE_ENTITY, 'AUTO_BLOQUEIO', 'Você não pode desativar ou rebaixar o próprio usuário.');
     }
     return this.prisma.$transaction(async (tx) => {
       const antes = await tx.usuario.findUniqueOrThrow({ where: { id } });
+      if (antes.perfil === 'cliente_portal' && dto.perfil && dto.perfil !== 'cliente_portal') throw portalSoPorConvite();
       const depois = await tx.usuario.update({ where: { id }, data: { ...dto, alteradoPor: autorId } });
       const mudouAcesso = antes.perfil !== depois.perfil || antes.ativo !== depois.ativo;
       // Mudança de perfil/ativo derruba as sessões para o novo acesso valer já no próximo refresh.

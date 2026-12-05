@@ -138,3 +138,21 @@ export async function criarModeloAction(_: Estado, f: FormData): Promise<Estado>
 export async function alterarModeloAction(_: Estado, f: FormData): Promise<Estado> {
   return enviar(`/checklist-modelos/${txt(f, 'id')}`, 'PATCH', { ...modelo(f), ativo: f.get('ativo') === 'on' }, '/checklists');
 }
+
+// ---- Convite do portal ----
+export async function convidarPortalAction(_: Estado, f: FormData): Promise<Estado> {
+  try {
+    const r = await api<{ link: string }>('/portal-convites', {
+      method: 'POST',
+      body: JSON.stringify({ clienteId: txt(f, 'clienteId'), email: txt(f, 'email') }),
+    });
+    const telefone = txt(f, 'telefone').replace(/\D/g, '');
+    const texto = `Olá! Crie seu acesso ao portal de atendimento (válido por 7 dias): ${r.link}`;
+    return {
+      ok: `Convite criado (válido por 7 dias, uso único): ${r.link}`,
+      ...(telefone && { link: `https://wa.me/${telefone.length <= 11 ? `55${telefone}` : telefone}?text=${encodeURIComponent(texto)}` }),
+    };
+  } catch (e) {
+    return { erro: mensagemErro(e) };
+  }
+}

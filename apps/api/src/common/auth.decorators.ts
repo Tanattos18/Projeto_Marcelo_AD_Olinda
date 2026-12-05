@@ -4,6 +4,8 @@ import type { Perfil } from '@refrigeracao/shared';
 export interface UsuarioJwt {
   sub: string;
   perfil: Perfil;
+  /** Cliente do login do portal (perfil cliente_portal). */
+  cli?: string;
 }
 
 export const PUBLIC_KEY = 'public';

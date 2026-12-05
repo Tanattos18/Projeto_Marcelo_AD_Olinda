@@ -4,7 +4,7 @@ import type { Endereco, UsuarioPublico } from '@refrigeracao/shared';
 import { api } from '@/lib/api';
 import { dataBR, pode } from '@/lib/formato';
 import {
-  alterarClienteAction, alterarEquipamentoAction, alterarLocalAction, criarEquipamentoAction, criarLocalAction,
+  alterarClienteAction, alterarEquipamentoAction, convidarPortalAction, alterarLocalAction, criarEquipamentoAction, criarLocalAction,
 } from '../../cadastros-actions';
 import { ClienteCampos, type ClienteForm } from '@/components/cliente-campos';
 import { EnderecoCampos } from '@/components/endereco-campos';
@@ -112,6 +112,19 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
           )}
         </Card>
       </details>
+
+      {editor && c.ativo && (
+        <details>
+          <summary className="cursor-pointer text-sm font-medium text-primary">Convidar para o portal do cliente</summary>
+          <Card className="mt-3">
+            <Form action={convidarPortalAction} enviar="Gerar convite">
+              <input type="hidden" name="clienteId" value={c.id} />
+              <input type="hidden" name="telefone" value={c.telefone ?? ''} />
+              <Campo nome="email" label="E-mail do contato (login do portal)" type="email" valor={c.email} required className="max-w-sm" />
+            </Form>
+          </Card>
+        </details>
+      )}
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">Locais de atendimento e equipamentos</h2>

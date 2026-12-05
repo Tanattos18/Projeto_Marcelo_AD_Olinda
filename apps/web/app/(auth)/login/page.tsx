@@ -3,11 +3,16 @@ import { loginAction } from '@/app/actions';
 import { Form } from '@/components/form';
 import { Alerta, Card, Input, Label } from '@/components/ui';
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ senha?: string }> }) {
-  const { senha } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ senha?: string; convite?: string }> }) {
+  const { senha, convite } = await searchParams;
   return (
     <Card>
       <h2 className="mb-4 text-lg font-semibold">Entrar</h2>
+      {convite === 'aceito' && (
+        <div className="mb-4">
+          <Alerta tipo="ok">Acesso criado. Entre com seu e-mail e senha.</Alerta>
+        </div>
+      )}
       {senha === 'redefinida' && (
         <div className="mb-4">
           <Alerta tipo="ok">Senha redefinida. Entre com a nova senha.</Alerta>
