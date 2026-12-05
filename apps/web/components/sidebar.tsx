@@ -22,7 +22,7 @@ const ITENS: Item[] = [
   { href: '/pecas', label: 'Peças', icon: Package },
   { href: '/tecnicos', label: 'Técnicos', icon: HardHat },
   { href: '/checklists', label: 'Checklists', icon: ListChecks },
-  { href: '/estoque', label: 'Estoque', icon: Boxes, fatia: 'F7' },
+  { href: '/estoque', label: 'Estoque', icon: Boxes },
   { href: '/financeiro', label: 'Financeiro', icon: Wallet, fatia: 'F8' },
   { href: '/nfse', label: 'NFS-e', icon: Receipt, fatia: 'F9' },
   { href: '/whatsapp', label: 'WhatsApp', icon: MessageCircle, fatia: 'F10' },

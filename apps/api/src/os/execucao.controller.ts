@@ -16,6 +16,7 @@ import { INTERNOS, VazioUndefined } from '../common/dtos';
 import { ExecucaoService } from './execucao.service';
 import { escopoOs } from './os.service';
 import { osHtml } from './os.pdf';
+import { EstoqueService } from '../estoque/estoque.service';
 
 class RespostaDto {
   @IsString() @Length(1, 300) pergunta: string;
@@ -56,6 +57,7 @@ export class ExecucaoController {
     private readonly exec: ExecucaoService,
     private readonly storage: StorageService,
     private readonly pdf: PdfService,
+    private readonly estoque: EstoqueService,
   ) {}
 
   /** Tudo da execução: checklist montado, fotos, reaberturas. */
@@ -129,7 +131,8 @@ export class ExecucaoController {
 
   @Post('finalizar')
   finalizar(@Param('id', ParseUUIDPipe) id: string, @UsuarioAtual() u: UsuarioJwt) {
-    return this.exec.finalizar(id, u);
+    // Baixa de estoque na mesma transação da finalização (CA-REF-003).
+    return this.exec.finalizar(id, u, (tx) => this.estoque.baixarOs(tx, id, u.sub));
   }
 
   @Roles('admin', 'gestor')

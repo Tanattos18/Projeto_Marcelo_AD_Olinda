@@ -248,6 +248,7 @@ model Peca {
 
   orcamentoItens OrcamentoItem[]
   osItens        OsItemPeca[]
+  movimentos     MovEstoque[]
 
   @@map("peca")
 }
@@ -476,30 +477,33 @@ enum StatusOs {
 }
 
 model Os {
-  id                String    @id @default(uuid()) @db.Uuid
-  numero            String    @unique
-  chamadoId         String    @map("chamado_id") @db.Uuid
-  orcamentoId       String?   @unique @map("orcamento_id") @db.Uuid
-  tecnicoId         String?   @map("tecnico_id") @db.Uuid
+  id                   String    @id @default(uuid()) @db.Uuid
+  numero               String    @unique
+  chamadoId            String    @map("chamado_id") @db.Uuid
+  orcamentoId          String?   @unique @map("orcamento_id") @db.Uuid
+  tecnicoId            String?   @map("tecnico_id") @db.Uuid
   /// Janela agendada [agendado_para, agendado_ate). Conflito por técnico barrado por EXCLUDE no banco (RN-REF-003).
-  agendadoPara      DateTime? @map("agendado_para")
-  agendadoAte       DateTime? @map("agendado_ate")
-  status            StatusOs  @default(aberta)
-  desconto          Decimal   @default(0) @db.Decimal(12, 2)
-  checklistJson     Json      @default("[]") @map("checklist_json")
-  diagnostico       String?
-  solucao           String?
-  assinaturaUrl     String?   @map("assinatura_url")
-  assinaturaFotoUrl String?   @map("assinatura_foto_url")
-  assinaturaNome    String?   @map("assinatura_nome")
-  iniciadaEm        DateTime? @map("iniciada_em")
-  finalizadaEm      DateTime? @map("finalizada_em")
-  canceladaEm       DateTime? @map("cancelada_em")
-  canceladaMotivo   String?   @map("cancelada_motivo")
-  criadoPor         String?   @map("criado_por") @db.Uuid
-  alteradoPor       String?   @map("alterado_por") @db.Uuid
-  criadoEm          DateTime  @default(now()) @map("criado_em")
-  alteradoEm        DateTime  @updatedAt @map("alterado_em")
+  agendadoPara         DateTime? @map("agendado_para")
+  agendadoAte          DateTime? @map("agendado_ate")
+  status               StatusOs  @default(aberta)
+  desconto             Decimal   @default(0) @db.Decimal(12, 2)
+  checklistJson        Json      @default("[]") @map("checklist_json")
+  diagnostico          String?
+  solucao              String?
+  assinaturaUrl        String?   @map("assinatura_url")
+  assinaturaFotoUrl    String?   @map("assinatura_foto_url")
+  assinaturaNome       String?   @map("assinatura_nome")
+  iniciadaEm           DateTime? @map("iniciada_em")
+  finalizadaEm         DateTime? @map("finalizada_em")
+  /// RN-REF-002: gestor autorizou baixa além do saldo (estoque pode ficar negativo).
+  estoqueAutorizadoPor String?   @map("estoque_autorizado_por") @db.Uuid
+  estoqueAutorizadoEm  DateTime? @map("estoque_autorizado_em")
+  canceladaEm          DateTime? @map("cancelada_em")
+  canceladaMotivo      String?   @map("cancelada_motivo")
+  criadoPor            String?   @map("criado_por") @db.Uuid
+  alteradoPor          String?   @map("alterado_por") @db.Uuid
+  criadoEm             DateTime  @default(now()) @map("criado_em")
+  alteradoEm           DateTime  @updatedAt @map("alterado_em")
 
   chamado      Chamado         @relation(fields: [chamadoId], references: [id])
   orcamento    Orcamento?      @relation(fields: [orcamentoId], references: [id])
@@ -508,6 +512,7 @@ model Os {
   itensPeca    OsItemPeca[]
   fotos        OsFoto[]
   reaberturas  OsReabertura[]
+  movimentos   MovEstoque[]
 
   @@index([chamadoId])
   @@index([tecnicoId, agendadoPara])
@@ -604,4 +609,33 @@ model OsReabertura {
 
   @@index([osId])
   @@map("os_reabertura")
+}
+
+enum TipoMovEstoque {
+  entrada
+  saida_os
+  estorno_os
+  ajuste
+
+  @@map("tipo_mov_estoque")
+}
+
+/// Histórico de estoque (RF-REF-020). `qtd` com sinal: + entra, - sai. `saldo_apos` é o saldo da peça logo depois.
+model MovEstoque {
+  id        String         @id @default(uuid()) @db.Uuid
+  pecaId    String         @map("peca_id") @db.Uuid
+  tipo      TipoMovEstoque
+  qtd       Decimal        @db.Decimal(12, 3)
+  saldoApos Decimal        @map("saldo_apos") @db.Decimal(12, 3)
+  osId      String?        @map("os_id") @db.Uuid
+  motivo    String?
+  usuarioId String         @map("usuario_id") @db.Uuid
+  data      DateTime       @default(now())
+
+  peca Peca @relation(fields: [pecaId], references: [id])
+  os   Os?  @relation(fields: [osId], references: [id])
+
+  @@index([pecaId, data])
+  @@index([osId])
+  @@map("mov_estoque")
 }

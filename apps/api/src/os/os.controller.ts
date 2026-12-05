@@ -12,6 +12,7 @@ import { escopoOs, OsService } from './os.service';
 import { ExecucaoService } from './execucao.service';
 import { ExecucaoController } from './execucao.controller';
 import { ChecklistModelosController } from './checklist-modelos.controller';
+import { EstoqueModule } from '../estoque/estoque.controller';
 
 const EDITORES = ['admin', 'gestor', 'atendente'] as const;
 
@@ -170,6 +171,7 @@ export class OsController {
 }
 
 @Module({
+  imports: [EstoqueModule],
   controllers: [OsController, ExecucaoController, ChecklistModelosController],
   providers: [OsService, ExecucaoService, ExecucaoController],
   exports: [OsService, ExecucaoService, ExecucaoController],

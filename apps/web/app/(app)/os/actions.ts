@@ -109,3 +109,8 @@ export async function reabrirOsAction(_: Estado, f: FormData): Promise<Estado> {
   const id = txt(f, 'id');
   return acao(id, () => api(`/os/${id}/reabrir`, { method: 'POST', body: JSON.stringify({ motivo: txt(f, 'motivo') }) }), 'OS reaberta.');
 }
+
+export async function autorizarEstoqueAction(_: Estado, f: FormData): Promise<Estado> {
+  const id = txt(f, 'id');
+  return acao(id, () => api(`/os/${id}/autorizar-estoque`, { method: 'POST' }), 'Baixa autorizada.');
+}

@@ -5,7 +5,7 @@ import { carregarCatalogo } from '@/lib/catalogo';
 import { STATUS_OS, brl, dataHoraBR, diasAFrente, isoParaLocal, pode } from '@/lib/formato';
 import {
   agendarOsAction, assinaturaOsAction, cancelarOsAction, checklistOsAction, finalizarOsAction, fotosOsAction, iniciarOsAction, itensOsAction,
-  laudoOsAction, reabrirOsAction,
+  laudoOsAction, reabrirOsAction, autorizarEstoqueAction,
 } from '../actions';
 import { FileDown } from 'lucide-react';
 import { AssinaturaPad } from '@/components/assinatura-pad';
@@ -23,6 +23,7 @@ export type OsDet = {
   agendadoAte: string | null;
   desconto: string;
   canceladaMotivo: string | null;
+  estoqueAutorizadoEm: string | null;
   orcamentoId: string | null;
   chamado: {
     id: string;
@@ -54,6 +55,7 @@ export default async function OsPage({ params }: { params: Promise<{ id: string 
   const { id } = await params;
   const [eu, os, ex] = await Promise.all([api<UsuarioPublico>('/auth/me'), api<OsDet>(`/os/${id}`), api<Execucao>(`/os/${id}/execucao`)]);
   const emCampo = os.status === 'em_execucao';
+  const faltas = emCampo ? await api<{ pecaId: string; descricao: string; necessario: string; saldo: string }[]>(`/os/${id}/faltas-estoque`) : [];
   const editor = pode(eu.perfil, 'chamados');
   const aberta = os.status === 'aberta' || os.status === 'agendada' || os.status === 'em_execucao';
   const [tecnicos, cat] = await Promise.all([
@@ -195,6 +197,20 @@ export default async function OsPage({ params }: { params: Promise<{ id: string 
               {emCampo && (
                 <Card className="space-y-2">
                   <p className="text-sm text-muted">Para finalizar: diagnóstico, solução e assinatura (ou foto do documento assinado).</p>
+                  {faltas.length > 0 && (
+                    <div className="rounded-md bg-amber-50 p-3 text-sm text-amber-900" role="alert">
+                      <b>Estoque insuficiente</b> — {faltas.map((f) => `${f.descricao}: precisa ${f.necessario}, saldo ${f.saldo}`).join('; ')}.
+                      {os.estoqueAutorizadoEm ? (
+                        ' Baixa autorizada pelo gestor.'
+                      ) : pode(eu.perfil, 'cancelarOs') ? (
+                        <Form action={autorizarEstoqueAction} enviar="Autorizar baixa (estoque ficará negativo)" className="mt-2">
+                          <input type="hidden" name="id" value={os.id} />
+                        </Form>
+                      ) : (
+                        ' Um gestor precisa autorizar.'
+                      )}
+                    </div>
+                  )}
                   <Form action={finalizarOsAction} enviar="Finalizar OS">
                     <input type="hidden" name="id" value={os.id} />
                   </Form>
