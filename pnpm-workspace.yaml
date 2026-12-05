@@ -1,0 +1,14 @@
+packages:
+  - apps/api
+  - apps/web
+  - packages/shared
+  # apps/mobile fica fora do workspace até a F12 (ver ADR-001)
+allowBuilds:
+  prisma: true
+  '@prisma/client': true
+  '@prisma/engines': true
+  argon2: true
+  '@nestjs/core': true
+  sharp: true
+  unrs-resolver: true
+  '@scarf/scarf': false

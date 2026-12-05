@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Perfil {
+  admin
+  gestor
+  atendente
+  tecnico
+  financeiro
+  estoque
+  cliente_portal
+
+  @@map("perfil")
+}
+
+model Usuario {
+  id          String   @id @default(uuid()) @db.Uuid
+  nome        String
+  email       String   @unique
+  senhaHash   String   @map("senha_hash")
+  perfil      Perfil
+  ativo       Boolean  @default(true)
+  criadoPor   String?  @map("criado_por") @db.Uuid
+  alteradoPor String?  @map("alterado_por") @db.Uuid
+  criadoEm    DateTime @default(now()) @map("criado_em")
+  alteradoEm  DateTime @updatedAt @map("alterado_em")
+
+  refreshTokens RefreshToken[]
+  resetTokens   SenhaResetToken[]
+
+  @@map("usuario")
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  usuarioId  String    @map("usuario_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash")
+  familia    String    @db.Uuid
+  expiraEm   DateTime  @map("expira_em")
+  revogadoEm DateTime? @map("revogado_em")
+  criadoEm   DateTime  @default(now()) @map("criado_em")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@index([familia])
+  @@map("refresh_token")
+}
+
+model SenhaResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  usuarioId String    @map("usuario_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiraEm  DateTime  @map("expira_em")
+  usadoEm   DateTime? @map("usado_em")
+  criadoEm  DateTime  @default(now()) @map("criado_em")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("senha_reset_token")
+}
+
+model AuditLog {
+  id          BigInt   @id @default(autoincrement())
+  entidade    String
+  entidadeId  String?  @map("entidade_id")
+  acao        String
+  usuarioId   String?  @map("usuario_id") @db.Uuid
+  dadosAntes  Json?    @map("dados_antes")
+  dadosDepois Json?    @map("dados_depois")
+  ip          String?
+  timestamp   DateTime @default(now())
+
+  @@index([entidade, entidadeId])
+  @@index([usuarioId])
+  @@index([timestamp])
+  @@map("audit_log")
+}
+
+/// Linha única (id = 1, garantido por CHECK na migration).
+model EmpresaConfig {
+  id                 Int      @id @default(1)
+  razaoSocial        String   @map("razao_social")
+  nomeFantasia       String   @map("nome_fantasia")
+  cnpj               String
+  inscricaoMunicipal String?  @map("inscricao_municipal")
+  email              String?
+  telefone           String?
+  enderecoJson       Json     @map("endereco_json")
+  logoUrl            String?  @map("logo_url")
+  /// Pendente (F2): formato da numeração de OS/orçamento.
+  numeracaoJson      Json?    @map("numeracao_json")
+  /// Pendente (F8): fórmula de comissão.
+  regraComissaoJson  Json?    @map("regra_comissao_json")
+  criadoPor          String?  @map("criado_por") @db.Uuid
+  alteradoPor        String?  @map("alterado_por") @db.Uuid
+  criadoEm           DateTime @default(now()) @map("criado_em")
+  alteradoEm         DateTime @updatedAt @map("alterado_em")
+
+  @@map("empresa_config")
+}
+
+/// Esqueleto (F1). FK para cliente entra na F2; aceite do convite na F11.
+model PortalConvite {
+  id          String    @id @default(uuid()) @db.Uuid
+  clienteId   String    @map("cliente_id") @db.Uuid
+  email       String
+  tokenHash   String    @unique @map("token_hash")
+  expiraEm    DateTime  @map("expira_em")
+  usadoEm     DateTime? @map("usado_em")
+  criadoPor   String?   @map("criado_por") @db.Uuid
+  alteradoPor String?   @map("alterado_por") @db.Uuid
+  criadoEm    DateTime  @default(now()) @map("criado_em")
+  alteradoEm  DateTime  @updatedAt @map("alterado_em")
+
+  @@index([clienteId])
+  @@map("portal_convite")
+}

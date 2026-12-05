@@ -1,0 +1,24 @@
+{
+  "name": "refrigeracao",
+  "private": true,
+  "packageManager": "pnpm@11.1.0",
+  "scripts": {
+    "db:local": "node scripts/db-local.mjs start",
+    "db:stop": "node scripts/db-local.mjs stop",
+    "db:migrate": "pnpm --filter @refrigeracao/api prisma:migrate",
+    "db:seed": "pnpm --filter @refrigeracao/api seed",
+    "build:shared": "pnpm --filter @refrigeracao/shared build",
+    "dev": "pnpm build:shared && pnpm --parallel --filter @refrigeracao/api --filter @refrigeracao/web dev",
+    "build": "pnpm build:shared && pnpm --filter @refrigeracao/api --filter @refrigeracao/web build",
+    "test": "pnpm build:shared && pnpm --filter @refrigeracao/api test && pnpm --filter @refrigeracao/api test:e2e",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}
