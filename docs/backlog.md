@@ -1,30 +1,35 @@
 # Backlog e pendências
 
-## Pendências de negócio (perguntar antes da fatia indicada)
+## Decisões de negócio a confirmar com o cliente (kickoff)
 
-| Pendência | Necessária a partir de |
-|---|---|
-| Logo, dados cadastrais reais da empresa (dados editáveis em Configurações; falta só a logo) | antes do go-live |
-| Formato da numeração de chamado/OS/orçamento (prefixo? ex.: `OS-2026-0001`) — RN-REF-009 | F3 |
-| Fórmula exata de comissão (base, %, desconto) — RN-REF-006 | F8 |
-| Provedor NFS-e (Focus NFe ou eNotas) e regime tributário (Simples?) — Goiânia-GO | F9 |
-| Política de retenção LGPD | F14 |
-| Provedor de e-mail (SMTP/SES/Resend) para recuperação de senha e convites | antes do go-live |
+Todas implementadas com uma premissa razoável; mudar é configuração ou ajuste pequeno.
 
-## Itens técnicos adiados da F1
+| Tema | Premissa usada | Onde |
+|---|---|---|
+| Numeração | `CH-`, `ORC-`, `OS-AAAA-NNNN`, reinicia todo ano | ADR-003 |
+| SLA por prioridade | urgente 4 h, alta 24 h, média 48 h, baixa 72 h (editável em Configurações) | ADR-003 |
+| Duração padrão da OS na agenda | 120 min (editável por OS) | ADR-005 |
+| Comissão | % do técnico × (serviços + peças − desconto), gerada na baixa de cada parcela; alternativa "só serviços" | ADR-008 |
+| NFS-e | provedor (Focus × eNotas), regime (Simples?), alíquota ISS, se peças entram no valor | ADR-009 |
+| Permissões de escrita por perfil | ver ADR-002 e seguintes | ADRs |
+| PF/PJ | deduzido do documento | ADR-002 |
+| Login offline do app | 7 dias | ADR-012 |
+| LGPD | retenção; envio de documento a cliente sem consentimento (hoje: avisa, não bloqueia) | ADR-010, ADR-014 |
 
-- **E-mail real**: hoje `MailService` só registra o link no log da API (`[e-mail simulado]`).
-- **Aceite do convite do portal** (definir senha + login do cliente) — F11. Hoje só gera e valida o convite.
-- **Tela de convite no web** — F11.
-- **Escopo de dados por perfil** (técnico só suas OS etc.) — nas fatias das entidades.
-- **Sentry** (API e web) — F14.
-- **Backup automatizado diário** (retenção ≥ 30 dias) — F14.
-- **Forçar troca da senha inicial** do admin do seed no primeiro login.
-- **Tela de auditoria** (consulta ao `audit_log`) — F13.
-- **Upload de logo** (MinIO) — quando o MinIO estiver disponível (sem Docker nesta máquina).
-- **Validar com o cliente as premissas da F2** (ADR-002): PF/PJ pelo documento, permissões de escrita, tipos de equipamento.
-- **Código fiscal do serviço** (RN-REF-007) — F9.
-- **Anonimização LGPD** ao excluir cliente — F14.
-- **E2E web com Playwright** — quando houver o primeiro fluxo de negócio (F3).
-- **App mobile** — F12 (ver `apps/mobile/README.md`).
-- **Migrar config do Prisma** de `package.json#prisma` para `prisma.config.ts` ao subir para Prisma 7.
+## Fora do MVP / próximos passos
+
+- **E-mail real** (recuperação de senha, convite, envio de orçamento por e-mail) — hoje o link sai no log da API.
+- **Upload de logo** da empresa e logo nos PDFs.
+- **Focus NFe**: homologação real em Goiânia.
+- **App do técnico**: teste em campo e publicação (EAS build / Play Store).
+- **Forçar troca de senha** no primeiro login do admin do seed.
+- **Pagamento parcial** de parcela; cancelamento de conta individual.
+- **Tela de auditoria** (consulta ao `audit_log`) e política de retenção do log.
+- **Sentry no web** (hoje só na API).
+- **E2E de navegador** (Playwright) dos fluxos principais.
+- **Migrar config do Prisma** para `prisma.config.ts` ao subir para Prisma 7.
+
+## Fase 2 (não implementar sem pedido — seção 5.4)
+
+Contratos/PMOC recorrente, offline total estendido, compras, estoque avançado, assinatura certificada, pesquisa de satisfação
+automatizada, BI, WhatsApp Cloud API (classe já existe e responde "fase 2").

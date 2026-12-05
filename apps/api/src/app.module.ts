@@ -25,6 +25,9 @@ import { WhatsAppModule } from './whatsapp/whatsapp.controller';
 import { PortalModule } from './portal/portal.controller';
 import { AppTecnicoModule } from './app-tecnico/app-tecnico.controller';
 import { RelatoriosModule } from './relatorios/relatorios.controller';
+import { LgpdModule } from './lgpd/lgpd.controller';
+import { SaudeModule } from './saude/saude.controller';
+import helmet from 'helmet';
 import { JwtAuthGuard, RolesGuard } from './common/auth.guards';
 import { erroValidacao } from './common/validacao';
 import { HttpExceptionFilter } from './common/http-exception.filter';
@@ -70,6 +73,8 @@ const TESTE = process.env.NODE_ENV === 'test';
     PortalModule,
     AppTecnicoModule,
     RelatoriosModule,
+    LgpdModule,
+    SaudeModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
@@ -83,6 +88,8 @@ export class AppModule {}
 export function configurarApp(app: INestApplication) {
   // Confia no X-Forwarded-For só do proxy informado (padrão: o BFF Next na mesma máquina), para o IP real ir ao audit_log.
   app.getHttpAdapter().getInstance().set('trust proxy', process.env.TRUST_PROXY ?? 'loopback');
+  // Cabeçalhos de segurança; CSP desligada porque a API só serve JSON/arquivos (e o Swagger usa scripts inline).
+  app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'same-site' } }));
   app.use(requestContextMiddleware);
   app.setGlobalPrefix('v1');
   app.useGlobalFilters(new HttpExceptionFilter());

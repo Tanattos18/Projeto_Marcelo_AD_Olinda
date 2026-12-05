@@ -12,7 +12,8 @@
     "build": "pnpm build:shared && pnpm --filter @refrigeracao/api --filter @refrigeracao/web build",
     "test": "pnpm build:shared && pnpm --filter @refrigeracao/api test && pnpm --filter @refrigeracao/api test:e2e",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "backup": "node scripts/backup.mjs"
   },
   "devDependencies": {
     "eslint": "^10.16.0",

@@ -4,7 +4,7 @@ import type { Endereco, UsuarioPublico } from '@refrigeracao/shared';
 import { api } from '@/lib/api';
 import { dataBR, pode } from '@/lib/formato';
 import {
-  alterarClienteAction, alterarEquipamentoAction, convidarPortalAction, alterarLocalAction, criarEquipamentoAction, criarLocalAction,
+  alterarClienteAction, alterarEquipamentoAction, convidarPortalAction, anonimizarClienteAction, alterarLocalAction, criarEquipamentoAction, criarLocalAction,
 } from '../../cadastros-actions';
 import { ClienteCampos, type ClienteForm } from '@/components/cliente-campos';
 import { EnderecoCampos } from '@/components/endereco-campos';
@@ -122,6 +122,26 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
               <input type="hidden" name="telefone" value={c.telefone ?? ''} />
               <Campo nome="email" label="E-mail do contato (login do portal)" type="email" valor={c.email} required className="max-w-sm" />
             </Form>
+          </Card>
+        </details>
+      )}
+
+      {pode(eu.perfil, 'cancelarOs') && (
+        <details>
+          <summary className="cursor-pointer text-sm font-medium text-muted">LGPD — dados do titular</summary>
+          <Card className="mt-3 space-y-4 text-sm">
+            <p>
+              <a href={`/arquivos/clientes/${c.id}/lgpd/exportar`} target="_blank" className="text-primary hover:underline">Exportar todos os dados deste cliente (JSON)</a>
+            </p>
+            <div className="space-y-2">
+              <p className="font-medium text-danger">Anonimizar (exclusão LGPD — irreversível)</p>
+              <p className="text-muted">Remove nome, documento, contatos e endereço; mantém o histórico de serviços e as notas fiscais (obrigação fiscal) sem identificar a pessoa. Bloqueia o acesso ao portal.</p>
+              <Form action={anonimizarClienteAction} enviar="Anonimizar cliente">
+                <input type="hidden" name="id" value={c.id} />
+                <Campo nome="motivo" label="Motivo" required minLength={5} placeholder="Pedido do titular em 05/12/2026" />
+                <Campo nome="confirmacao" label="Digite ANONIMIZAR para confirmar" required pattern="ANONIMIZAR" autoComplete="off" />
+              </Form>
+            </div>
           </Card>
         </details>
       )}

@@ -156,3 +156,18 @@ export async function convidarPortalAction(_: Estado, f: FormData): Promise<Esta
     return { erro: mensagemErro(e) };
   }
 }
+
+// ---- LGPD ----
+export async function anonimizarClienteAction(_: Estado, f: FormData): Promise<Estado> {
+  const id = txt(f, 'id');
+  try {
+    await api(`/clientes/${id}/lgpd/anonimizar`, {
+      method: 'POST',
+      body: JSON.stringify({ confirmacao: txt(f, 'confirmacao'), motivo: txt(f, 'motivo') }),
+    });
+  } catch (e) {
+    return { erro: mensagemErro(e) };
+  }
+  revalidatePath(`/clientes/${id}`);
+  return { ok: 'Cliente anonimizado.' };
+}

@@ -1,5 +1,6 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import * as Sentry from '@sentry/nestjs';
 import type { Response } from 'express';
 import type { ApiError } from '@refrigeracao/shared';
 
@@ -41,6 +42,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       return [HttpStatus.CONFLICT, { code: 'AGENDA_CONFLITO', message: 'O técnico já tem OS nesse horário.' }];
     }
     this.logger.error(e);
+    Sentry.captureException(e);
     return [HttpStatus.INTERNAL_SERVER_ERROR, { code: 'INTERNAL', message: 'Erro interno.' }];
   }
 }

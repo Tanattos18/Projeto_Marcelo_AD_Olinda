@@ -1,64 +1,57 @@
 # Sistema de Refrigeração
 
-Gestão de chamados, orçamentos, OS, estoque, financeiro e NFS-e para empresa de refrigeração (Goiânia-GO).
+Do primeiro contato à cobrança, para empresa de refrigeração (instalação, manutenção, reparo) em Goiânia-GO:
+chamados com SLA, orçamentos com PDF e aprovação, ordens de serviço com agenda sem conflito, execução em campo
+(checklist, fotos, assinatura), estoque, contas a receber e comissões, NFS-e, WhatsApp, portal do cliente,
+app offline do técnico e relatórios.
 
 | Pasta | O quê |
 |---|---|
 | `apps/api` | API NestJS + Prisma + PostgreSQL (`/v1`, Swagger em `/docs`) |
-| `apps/web` | Painel web Next.js (App Router) + Tailwind |
-| `apps/mobile` | App do técnico (Expo) — F12 |
-| `packages/shared` | Tipos e constantes comuns (perfis, formato de erro) |
-| `docs` | ADRs, backlog, OpenAPI, checklists |
-
-## Pré-requisitos
-
-- Node 20+ e pnpm (`npm i -g pnpm`)
-- PostgreSQL: **Docker** (`docker compose up -d`) **ou** um PostgreSQL instalado na máquina (veja abaixo)
+| `apps/web` | Painel interno + portal do cliente (Next.js) |
+| `apps/mobile` | App do técnico offline-first (Expo) — ver `apps/mobile/README.md` |
+| `packages/shared` | Tipos e regras comuns (perfis, CPF/CNPJ) |
+| `docs` | ADRs, backlog, deploy, go-live, OpenAPI |
 
 ## Jeito rápido (Windows)
 
-Dê dois cliques em **`iniciar.bat`**. Ele instala o que faltar, cria os `.env`, sobe o banco (`pnpm db:local`),
-aplica as migrations e o seed, inicia API + site numa janela "Servidor - Refrigeracao" e abre o navegador em
-http://localhost:3000. Para encerrar tudo: **`parar.bat`**.
+Dois cliques em **`iniciar.bat`**: instala o que faltar, cria os `.env`, sobe o banco, aplica migrations e seed, inicia API +
+site e abre o navegador em http://localhost:3000. Para encerrar: **`parar.bat`**. Backup diário: **`agendar-backup.bat`**.
 
-## Subir localmente (manual)
+Login inicial: `admin@refrigeracao.local` / valor de `SEED_ADMIN_SENHA` em `apps/api/.env`.
+
+## Manual
+
+Pré-requisitos: Node 20+, pnpm, PostgreSQL (Docker `docker compose up -d` **ou** um PostgreSQL instalado → `pnpm db:local`).
 
 ```bash
 pnpm install
-
-# 1) Banco (escolha um)
-docker compose up -d          # Postgres 16 + MinIO
-pnpm db:local                 # sem Docker: usa o PostgreSQL instalado, cluster próprio na porta 5433
-
-# 2) Variáveis de ambiente
-cp apps/api/.env.example apps/api/.env      # troque JWT_SECRET
+pnpm db:local                                  # ou: docker compose up -d
+cp apps/api/.env.example apps/api/.env         # troque JWT_SECRET
 cp apps/web/.env.example apps/web/.env.local
-
-# 3) Banco: migrations + seed
-pnpm db:migrate
-pnpm db:seed
-
-# 4) API (http://localhost:3333) + Web (http://localhost:3000)
-pnpm dev
+pnpm db:migrate && pnpm db:seed
+pnpm dev                                       # API :3333 + web :3000
 ```
 
-Login inicial: `admin@refrigeracao.local` / valor de `SEED_ADMIN_SENHA` no `apps/api/.env`.
-
-> Recuperação de senha: até haver provedor de e-mail, o link aparece no log da API (`[e-mail simulado]`).
-
-`pnpm db:local` cria (na primeira vez) e sobe um cluster próprio na porta 5433 com os bancos `refrigeracao` e
-`refrigeracao_test`, sem mexer em outro Postgres da máquina. Para parar: `pnpm db:stop`.
+- Recuperação de senha: até haver provedor de e-mail, o link aparece no log da API (`[e-mail simulado]`).
+- NFS-e: por padrão o emissor é **simulado** (notas marcadas "sem valor fiscal"). Produção: ver `docs/go-live.md`.
+- PDFs: precisam de um Chrome; o `iniciar.bat` detecta um e grava `PUPPETEER_EXECUTABLE_PATH` no `.env`.
 
 ## Testes
 
 ```bash
-pnpm test     # unitários + integração (e2e da API contra o banco refrigeracao_test)
 pnpm lint
+pnpm test     # unitários + integração (banco refrigeracao_test)
+pnpm --filter @refrigeracao/mobile typecheck
 ```
+
+## Perfis
+
+admin · gestor · atendente · técnico (só as próprias OS; app) · financeiro · estoque · cliente_portal (só os próprios dados).
 
 ## Documentação
 
-- Decisões: `docs/adr/`
-- Pendências e itens adiados: `docs/backlog.md`
-- API: `http://localhost:3333/docs` e `docs/api/openapi.json`
-- Critérios de aceite da F1: `docs/F1-checklist.md`
+- Decisões por fatia: `docs/adr/ADR-001` … `ADR-014`
+- Premissas a confirmar e próximos passos: `docs/backlog.md`
+- Produção: `docs/deploy.md` · Checklist e critérios de aceite: `docs/go-live.md`
+- API: http://localhost:3333/docs e `docs/api/openapi.json`

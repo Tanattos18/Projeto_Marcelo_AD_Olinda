@@ -1,0 +1,11 @@
+# Painel web + portal do cliente
+{$DOMINIO} {
+	encode gzip
+	reverse_proxy web:3000
+}
+
+# API pública só para o app do técnico (o web fala com a API pela rede interna)
+api.{$DOMINIO} {
+	encode gzip
+	reverse_proxy api:3333
+}

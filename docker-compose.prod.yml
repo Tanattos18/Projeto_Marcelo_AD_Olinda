@@ -1,0 +1,79 @@
+# Produção numa VPS: docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# Caddy emite o HTTPS sozinho (Let's Encrypt) para DOMINIO e api.DOMINIO.
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: refrigeracao
+      POSTGRES_PASSWORD: ${DB_SENHA:?defina DB_SENHA}
+      POSTGRES_DB: refrigeracao
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U refrigeracao']
+      interval: 10s
+
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    restart: unless-stopped
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?defina S3_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?defina S3_SECRET_KEY}
+    volumes: [miniodata:/data]
+
+  # Cria o bucket na primeira subida.
+  minio-init:
+    image: minio/mc:RELEASE.2025-04-16T18-13-26Z
+    depends_on: [minio]
+    entrypoint: >
+      sh -c "until mc alias set m http://minio:9000 $${S3_ACCESS_KEY} $${S3_SECRET_KEY}; do sleep 2; done;
+             mc mb --ignore-existing m/refrigeracao"
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
+    environment:
+      DATABASE_URL: postgresql://refrigeracao:${DB_SENHA}@postgres:5432/refrigeracao
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET}
+      WEB_URL: https://${DOMINIO}
+      # IP real do cliente no audit_log: confia no X-Forwarded-For só da rede interna (Caddy e o BFF web).
+      TRUST_PROXY: loopback,uniquelocal
+      STORAGE_DRIVER: s3
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: refrigeracao
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      NFSE_PROVIDER: ${NFSE_PROVIDER:-simulado}
+      FOCUS_NFE_TOKEN: ${FOCUS_NFE_TOKEN:-}
+      FOCUS_NFE_AMBIENTE: ${FOCUS_NFE_AMBIENTE:-homologacao}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      API_URL: http://api:3333
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    environment:
+      DOMINIO: ${DOMINIO:?defina DOMINIO}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on: [web, api]
+
+volumes:
+  pgdata:
+  miniodata:
+  caddydata:

@@ -1,3 +1,4 @@
+import './instrument';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -5,12 +6,6 @@ import { Logger } from 'nestjs-pino';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { AppModule, configurarApp } from './app.module';
-
-try {
-  process.loadEnvFile();
-} catch {
-  // sem .env: usa as variáveis do ambiente (produção)
-}
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -29,6 +24,7 @@ async function bootstrap() {
     writeFileSync(join(dir, 'openapi.json'), JSON.stringify(doc, null, 2));
   }
 
+  app.enableShutdownHooks();
   await app.listen(process.env.PORT ?? 3333);
 }
 bootstrap();
