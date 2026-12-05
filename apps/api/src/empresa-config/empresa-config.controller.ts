@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Module, Put } from '@nestjs/common';
 import { Type } from 'class-transformer';
-import { IsEmail, IsInt, IsOptional, IsString, Matches, Max, Min, ValidateNested } from 'class-validator';
+import { IsEmail, IsIn, IsInt, IsOptional, IsString, Matches, Max, Min, ValidateNested } from 'class-validator';
 import { EnderecoDto, SoDigitos } from '../common/dtos';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -14,6 +14,11 @@ class SlaDto {
   @IsInt() @Min(1) @Max(720) urgente: number;
 }
 
+/** RN-REF-006: base da comissão. */
+class RegraComissaoDto {
+  @IsIn(['servicos_e_pecas', 'servicos']) base: 'servicos_e_pecas' | 'servicos';
+}
+
 class EmpresaConfigDto {
   @IsString() razaoSocial: string;
   @IsString() nomeFantasia: string;
@@ -23,6 +28,7 @@ class EmpresaConfigDto {
   @IsOptional() @IsString() telefone?: string;
   @ValidateNested() @Type(() => EnderecoDto) enderecoJson: EnderecoDto;
   @IsOptional() @ValidateNested() @Type(() => SlaDto) slaJson?: SlaDto;
+  @IsOptional() @ValidateNested() @Type(() => RegraComissaoDto) regraComissaoJson?: RegraComissaoDto;
 }
 
 @Controller('empresa-config')
@@ -41,11 +47,12 @@ export class EmpresaConfigController {
   @Roles('admin')
   @Put()
   salvar(@Body() dto: EmpresaConfigDto, @UsuarioAtual() u: UsuarioJwt) {
-    const { slaJson, ...resto } = dto;
+    const { slaJson, regraComissaoJson, ...resto } = dto;
     const data = {
       ...resto,
       enderecoJson: { ...dto.enderecoJson },
       ...(slaJson && { slaJson: { ...slaJson } }),
+      ...(regraComissaoJson && { regraComissaoJson: { ...regraComissaoJson } }),
       alteradoPor: u.sub,
     };
     return this.prisma.$transaction(async (tx) => {

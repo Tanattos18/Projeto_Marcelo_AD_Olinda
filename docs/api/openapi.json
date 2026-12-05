@@ -1801,6 +1801,359 @@
           "ChecklistModelos"
         ]
       }
+    },
+    "/v1/estoque/movimentacoes": {
+      "get": {
+        "operationId": "EstoqueController_movimentacoes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Estoque"
+        ]
+      }
+    },
+    "/v1/estoque/alertas": {
+      "get": {
+        "operationId": "EstoqueController_alertas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Estoque"
+        ]
+      }
+    },
+    "/v1/estoque/entradas": {
+      "post": {
+        "operationId": "EstoqueController_entrada",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Estoque"
+        ]
+      }
+    },
+    "/v1/estoque/ajustes": {
+      "post": {
+        "operationId": "EstoqueController_ajuste",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AjusteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Estoque"
+        ]
+      }
+    },
+    "/v1/os/{id}/faltas-estoque": {
+      "get": {
+        "operationId": "EstoqueController_faltas",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Estoque"
+        ]
+      }
+    },
+    "/v1/os/{id}/autorizar-estoque": {
+      "post": {
+        "operationId": "EstoqueController_autorizar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Estoque"
+        ]
+      }
+    },
+    "/v1/contas-receber": {
+      "get": {
+        "operationId": "FinanceiroController_contas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Financeiro"
+        ]
+      }
+    },
+    "/v1/os/{id}/contas": {
+      "get": {
+        "operationId": "FinanceiroController_contasDaOs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Financeiro"
+        ]
+      }
+    },
+    "/v1/os/{id}/faturar": {
+      "post": {
+        "operationId": "FinanceiroController_faturar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FaturarDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Financeiro"
+        ]
+      }
+    },
+    "/v1/os/{id}/cancelar-faturamento": {
+      "post": {
+        "operationId": "FinanceiroController_cancelarFaturamento",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MotivoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Financeiro"
+        ]
+      }
+    },
+    "/v1/contas-receber/{id}/baixar": {
+      "post": {
+        "operationId": "FinanceiroController_baixar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BaixarDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Financeiro"
+        ]
+      }
+    },
+    "/v1/contas-receber/{id}/estornar": {
+      "post": {
+        "operationId": "FinanceiroController_estornar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MotivoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Financeiro"
+        ]
+      }
+    },
+    "/v1/comissoes": {
+      "get": {
+        "operationId": "FinanceiroController_comissoes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Financeiro"
+        ]
+      }
+    },
+    "/v1/comissoes/pagar": {
+      "post": {
+        "operationId": "FinanceiroController_pagarComissoes",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PagarComissoesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Financeiro"
+        ]
+      }
     }
   },
   "info": {
@@ -1965,6 +2318,30 @@
         "properties": {}
       },
       "AlterarModeloDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "EntradaDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AjusteDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "FaturarDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "MotivoDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "BaixarDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "PagarComissoesDto": {
         "type": "object",
         "properties": {}
       }

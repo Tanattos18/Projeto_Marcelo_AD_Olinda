@@ -14,6 +14,7 @@ export const PODE = {
   chamados: ['admin', 'gestor', 'atendente'],
   cancelarOs: ['admin', 'gestor'],
   checklists: ['admin', 'gestor'],
+  financeiro: ['admin', 'gestor', 'financeiro'],
 } satisfies Record<string, Perfil[]>;
 
 export const pode = (perfil: Perfil, recurso: keyof typeof PODE) => (PODE[recurso] as Perfil[]).includes(perfil);
@@ -60,3 +61,12 @@ export const localParaIso = (v: string) => `${v}:00-03:00`;
 /** ISO → valor de input datetime-local em Goiânia. */
 export const isoParaLocal = (v?: string | null) =>
   v ? new Date(new Date(v).getTime() - 3 * 3_600_000).toISOString().slice(0, 16) : '';
+
+export const FORMAS: Record<string, string> = {
+  pix: 'Pix',
+  dinheiro: 'Dinheiro',
+  cartao_credito: 'Cartão de crédito',
+  cartao_debito: 'Cartão de débito',
+  boleto: 'Boleto',
+  transferencia: 'Transferência',
+};

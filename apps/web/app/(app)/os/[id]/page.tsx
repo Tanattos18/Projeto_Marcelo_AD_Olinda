@@ -2,7 +2,8 @@ import Link from 'next/link';
 import type { UsuarioPublico } from '@refrigeracao/shared';
 import { api } from '@/lib/api';
 import { carregarCatalogo } from '@/lib/catalogo';
-import { STATUS_OS, brl, dataHoraBR, diasAFrente, isoParaLocal, pode } from '@/lib/formato';
+import { STATUS_OS, brl, dataBR, dataHoraBR, diasAFrente, isoParaLocal, pode } from '@/lib/formato';
+import { faturarAction } from '../../financeiro/actions';
 import {
   agendarOsAction, assinaturaOsAction, cancelarOsAction, checklistOsAction, finalizarOsAction, fotosOsAction, iniciarOsAction, itensOsAction,
   laudoOsAction, reabrirOsAction, autorizarEstoqueAction,
@@ -55,6 +56,8 @@ export default async function OsPage({ params }: { params: Promise<{ id: string 
   const { id } = await params;
   const [eu, os, ex] = await Promise.all([api<UsuarioPublico>('/auth/me'), api<OsDet>(`/os/${id}`), api<Execucao>(`/os/${id}/execucao`)]);
   const emCampo = os.status === 'em_execucao';
+  const verFinanceiro = os.status === 'finalizada' && (pode(eu.perfil, 'financeiro') || eu.perfil === 'atendente');
+  const contas = verFinanceiro ? await api<{ id: string; parcelaNum: number; parcelas: number; valor: string; vencimento: string; status: string }[]>(`/os/${id}/contas`) : [];
   const faltas = emCampo ? await api<{ pecaId: string; descricao: string; necessario: string; saldo: string }[]>(`/os/${id}/faltas-estoque`) : [];
   const editor = pode(eu.perfil, 'chamados');
   const aberta = os.status === 'aberta' || os.status === 'agendada' || os.status === 'em_execucao';
@@ -224,6 +227,33 @@ export default async function OsPage({ params }: { params: Promise<{ id: string 
           <a href={`/arquivos/os/${os.id}/pdf`} target="_blank" className="block">
             <Button variant="outline" className="w-full"><FileDown className="h-4 w-4" /> PDF da OS</Button>
           </a>
+
+          {verFinanceiro && (
+            <Card className="space-y-3">
+              <h2 className="font-medium">Faturamento</h2>
+              {contas.filter((c) => c.status !== 'cancelada').length > 0 ? (
+                <ul className="space-y-1 text-sm">
+                  {contas.filter((c) => c.status !== 'cancelada').map((c) => (
+                    <li key={c.id} className="flex justify-between">
+                      <span>{c.parcelaNum}/{c.parcelas} · {dataBR(c.vencimento)}</span>
+                      <span>{brl(c.valor)} <Badge tom={c.status === 'paga' ? 'neutro' : 'alerta'}>{c.status}</Badge></span>
+                    </li>
+                  ))}
+                </ul>
+              ) : pode(eu.perfil, 'financeiro') ? (
+                <Form action={faturarAction} enviar="Gerar contas a receber">
+                  <input type="hidden" name="osId" value={os.id} />
+                  <div className="grid grid-cols-2 gap-3">
+                    <Campo nome="parcelas" label="Parcelas" type="number" min={1} max={24} valor={1} required />
+                    <Campo nome="intervaloDias" label="Intervalo (dias)" type="number" min={1} valor={30} />
+                  </div>
+                  <Campo nome="primeiroVencimento" label="1º vencimento" type="date" valor={diasAFrente(0)} required />
+                </Form>
+              ) : (
+                <p className="text-sm text-muted">Ainda não faturada.</p>
+              )}
+            </Card>
+          )}
 
           {os.status === 'finalizada' && pode(eu.perfil, 'cancelarOs') && (
             <Card>
