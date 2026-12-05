@@ -2154,6 +2154,390 @@
           "Financeiro"
         ]
       }
+    },
+    "/v1/nfse": {
+      "get": {
+        "operationId": "NfseController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Nfse"
+        ]
+      },
+      "post": {
+        "operationId": "NfseController_avulsa",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvulsaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Nfse"
+        ]
+      }
+    },
+    "/v1/os/{id}/nfse": {
+      "post": {
+        "operationId": "NfseController_emitirDaOs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Nfse"
+        ]
+      }
+    },
+    "/v1/nfse/{id}/atualizar": {
+      "post": {
+        "operationId": "NfseController_atualizar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Nfse"
+        ]
+      }
+    },
+    "/v1/nfse/{id}/cancelar": {
+      "post": {
+        "operationId": "NfseController_cancelar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelarDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Nfse"
+        ]
+      }
+    },
+    "/v1/nfse/{id}/xml": {
+      "get": {
+        "operationId": "NfseController_xml",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Nfse"
+        ]
+      }
+    },
+    "/v1/nfse/{id}/pdf": {
+      "get": {
+        "operationId": "NfseController_pdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Nfse"
+        ]
+      }
+    },
+    "/v1/publico/documentos/{token}": {
+      "get": {
+        "operationId": "DocumentosPublicosController_baixar",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "DocumentosPublicos"
+        ]
+      }
+    },
+    "/v1/whatsapp/modo": {
+      "get": {
+        "operationId": "WhatsAppController_modo",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WhatsApp"
+        ]
+      }
+    },
+    "/v1/whatsapp/conversas": {
+      "get": {
+        "operationId": "WhatsAppController_conversas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WhatsApp"
+        ]
+      },
+      "post": {
+        "operationId": "WhatsAppController_nova",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaConversaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WhatsApp"
+        ]
+      }
+    },
+    "/v1/whatsapp/conversas/{id}": {
+      "get": {
+        "operationId": "WhatsAppController_conversa",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WhatsApp"
+        ]
+      }
+    },
+    "/v1/whatsapp/conversas/{id}/mensagens": {
+      "post": {
+        "operationId": "WhatsAppController_enviar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MensagemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "WhatsApp"
+        ]
+      }
+    },
+    "/v1/whatsapp/conversas/{id}/recebida": {
+      "post": {
+        "operationId": "WhatsAppController_recebida",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MensagemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WhatsApp"
+        ]
+      }
+    },
+    "/v1/whatsapp/conversas/{id}/arquivar": {
+      "post": {
+        "operationId": "WhatsAppController_arquivar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WhatsApp"
+        ]
+      }
+    },
+    "/v1/whatsapp/enviar-documento": {
+      "post": {
+        "operationId": "WhatsAppController_enviarDocumento",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnviarDocumentoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "WhatsApp"
+        ]
+      }
     }
   },
   "info": {
@@ -2342,6 +2726,22 @@
         "properties": {}
       },
       "PagarComissoesDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AvulsaDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "NovaConversaDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "MensagemDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "EnviarDocumentoDto": {
         "type": "object",
         "properties": {}
       }

@@ -41,6 +41,11 @@ export function Form({
       {children}
       <Alerta>{estado?.erro}</Alerta>
       <Alerta tipo="ok">{estado?.ok}</Alerta>
+      {estado?.link && (
+        <a href={estado.link} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center rounded-md bg-emerald-600 px-4 text-sm font-medium text-white hover:bg-emerald-700">
+          Abrir WhatsApp e enviar
+        </a>
+      )}
       <Button type="submit" disabled={pendente} className="w-full sm:w-auto">
         {pendente ? 'Enviando…' : enviar}
       </Button>

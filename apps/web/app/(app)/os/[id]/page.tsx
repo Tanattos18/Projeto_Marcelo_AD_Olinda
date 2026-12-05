@@ -6,6 +6,7 @@ import { STATUS_OS, brl, dataBR, dataHoraBR, diasAFrente, isoParaLocal, pode } f
 import { faturarAction } from '../../financeiro/actions';
 import { emitirNfseOsAction } from '../../nfse/actions';
 import { NotaFiscal, type Nota } from '@/components/nfse-card';
+import { EnviarWhatsApp } from '@/components/enviar-whatsapp';
 import {
   agendarOsAction, assinaturaOsAction, cancelarOsAction, checklistOsAction, finalizarOsAction, fotosOsAction, iniciarOsAction, itensOsAction,
   laudoOsAction, reabrirOsAction, autorizarEstoqueAction,
@@ -230,6 +231,9 @@ export default async function OsPage({ params }: { params: Promise<{ id: string 
           <a href={`/arquivos/os/${os.id}/pdf`} target="_blank" className="block">
             <Button variant="outline" className="w-full"><FileDown className="h-4 w-4" /> PDF da OS</Button>
           </a>
+          {os.status === 'finalizada' && editor && (
+            <Card><EnviarWhatsApp tipo="os" id={os.id} /></Card>
+          )}
 
           {verFinanceiro && (
             <Card className="space-y-3">

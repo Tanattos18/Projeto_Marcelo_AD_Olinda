@@ -160,10 +160,11 @@ model Cliente {
   criadoEm                 DateTime   @default(now()) @map("criado_em")
   alteradoEm               DateTime   @updatedAt @map("alterado_em")
 
-  locais   Local[]
-  convites PortalConvite[]
-  chamados Chamado[]
-  notas    Nfse[]
+  locais    Local[]
+  convites  PortalConvite[]
+  chamados  Chamado[]
+  notas     Nfse[]
+  conversas WaConversa[]
 
   @@index([nome])
   @@map("cliente")
@@ -753,4 +754,81 @@ model Nfse {
   @@index([osId])
   @@index([clienteId])
   @@map("nfse")
+}
+
+enum TipoDocumento {
+  orcamento
+  os
+  nfse
+
+  @@map("tipo_documento")
+}
+
+/// Link público e temporário para o cliente baixar um PDF sem login (enviado por WhatsApp/e-mail).
+model DocumentoPublico {
+  id         String        @id @default(uuid()) @db.Uuid
+  tokenHash  String        @unique @map("token_hash")
+  tipo       TipoDocumento
+  entidadeId String        @map("entidade_id") @db.Uuid
+  expiraEm   DateTime      @map("expira_em")
+  acessos    Int           @default(0)
+  criadoPor  String?       @map("criado_por") @db.Uuid
+  criadoEm   DateTime      @default(now()) @map("criado_em")
+
+  @@map("documento_publico")
+}
+
+enum StatusConversa {
+  aberta
+  arquivada
+
+  @@map("status_conversa")
+}
+
+/// Inbox compartilhado (RF-REF-025): uma conversa por cliente+telefone.
+model WaConversa {
+  id            String         @id @default(uuid()) @db.Uuid
+  clienteId     String?        @map("cliente_id") @db.Uuid
+  telefone      String
+  responsavelId String?        @map("responsavel_id") @db.Uuid
+  status        StatusConversa @default(aberta)
+  ultimaEm      DateTime       @default(now()) @map("ultima_em")
+  criadoEm      DateTime       @default(now()) @map("criado_em")
+
+  cliente   Cliente?     @relation(fields: [clienteId], references: [id])
+  mensagens WaMensagem[]
+
+  @@unique([telefone])
+  @@index([ultimaEm])
+  @@map("wa_conversa")
+}
+
+enum DirecaoMensagem {
+  saida
+  entrada
+
+  @@map("direcao_mensagem")
+}
+
+model WaMensagem {
+  id            String          @id @default(uuid()) @db.Uuid
+  conversaId    String          @map("conversa_id") @db.Uuid
+  direcao       DirecaoMensagem
+  corpo         String
+  /// Documento anexado (tipo + id), quando houver.
+  documentoTipo TipoDocumento?  @map("documento_tipo")
+  documentoId   String?         @map("documento_id") @db.Uuid
+  provider      String
+  /// Vínculos (RF-REF-026).
+  chamadoId     String?         @map("chamado_id") @db.Uuid
+  osId          String?         @map("os_id") @db.Uuid
+  usuarioId     String?         @map("usuario_id") @db.Uuid
+  enviadoEm     DateTime        @default(now()) @map("enviado_em")
+
+  conversa WaConversa @relation(fields: [conversaId], references: [id])
+
+  @@index([conversaId, enviadoEm])
+  @@index([chamadoId])
+  @@index([osId])
+  @@map("wa_mensagem")
 }

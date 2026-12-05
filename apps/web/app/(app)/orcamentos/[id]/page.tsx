@@ -7,6 +7,7 @@ import { STATUS_ORCAMENTO, brl, dataBR, dataHoraBR, pode } from '@/lib/formato';
 import { aprovarOrcamentoAction, enviarOrcamentoAction, reprovarOrcamentoAction, salvarOrcamentoAction } from '../actions';
 import { Form } from '@/components/form';
 import { ItensEditor } from '@/components/itens-editor';
+import { EnviarWhatsApp } from '@/components/enviar-whatsapp';
 import { Badge, Button, Campo, Card, Tabela, Td, Th } from '@/components/ui';
 
 type Orcamento = {
@@ -117,12 +118,15 @@ export default async function OrcamentoPage({ params }: { params: Promise<{ id: 
 
       {editavel && (
         <div className="grid gap-4 md:grid-cols-3">
-          <Card>
-            <h2 className="mb-2 font-medium">Enviar ao cliente</h2>
-            <p className="mb-3 text-sm text-muted">Baixe o PDF e envie; depois marque como enviado. (Envio por WhatsApp entra no módulo WhatsApp.)</p>
-            <Form action={enviarOrcamentoAction} enviar="Marcar como enviado">
-              <input type="hidden" name="id" value={o.id} />
-            </Form>
+          <Card className="space-y-3">
+            <h2 className="font-medium">Enviar ao cliente</h2>
+            <EnviarWhatsApp tipo="orcamento" id={o.id} />
+            <details>
+              <summary className="cursor-pointer text-xs text-muted">Enviei por outro meio</summary>
+              <Form action={enviarOrcamentoAction} enviar="Marcar como enviado" className="mt-2">
+                <input type="hidden" name="id" value={o.id} />
+              </Form>
+            </details>
           </Card>
           <Card>
             <h2 className="mb-2 font-medium">Aprovação interna</h2>

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 const API_URL = process.env.API_URL ?? 'http://localhost:3333';
-const PUBLICAS = ['/login', '/esqueci-senha', '/redefinir-senha'];
+const PUBLICAS = ['/login', '/esqueci-senha', '/redefinir-senha', '/d/'];
 const seguro = process.env.NODE_ENV === 'production';
 
 /** Protege as páginas internas e renova o access token pelo refresh token quando ele expira. */

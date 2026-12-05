@@ -2,6 +2,7 @@ import { brl, dataHoraBR } from '@/lib/formato';
 import { atualizarNfseAction, cancelarNfseAction } from '@/app/(app)/nfse/actions';
 import { Form } from './form';
 import { Badge, Input } from './ui';
+import { EnviarWhatsApp } from './enviar-whatsapp';
 
 export type Nota = {
   id: string;
@@ -41,6 +42,7 @@ export function NotaFiscal({ n, podeCancelar }: { n: Nota; podeCancelar: boolean
           </Form>
         )}
       </div>
+      {n.status === 'autorizada' && n.pdfUrl && <EnviarWhatsApp tipo="nfse" id={n.id} />}
       {podeCancelar && n.status === 'autorizada' && (
         <details>
           <summary className="cursor-pointer text-xs text-danger">Cancelar NFS-e</summary>

@@ -5,7 +5,8 @@ import { revalidatePath } from 'next/cache';
 import type { LoginResposta } from '@refrigeracao/shared';
 import { api, COOKIE_AT, COOKIE_RT, gravarSessao, mensagemErro } from '@/lib/api';
 
-export type Estado = { erro?: string; ok?: string } | undefined;
+/** `link`: ação que termina fora do sistema (ex.: abrir o WhatsApp com a mensagem pronta). */
+export type Estado = { erro?: string; ok?: string; link?: string } | undefined;
 const txt = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 
 export async function loginAction(_: Estado, f: FormData): Promise<Estado> {
