@@ -10,7 +10,7 @@
     "prisma:deploy": "prisma migrate deploy",
     "seed": "prisma db seed",
     "test": "jest",
-    "test:e2e": "dotenv -e .env.test -- prisma migrate deploy && dotenv -e .env.test -- jest --config test/jest-e2e.json --runInBand"
+    "test:e2e": "dotenv -e .env.test -- prisma migrate deploy && dotenv -e .env.test -e .env -- jest --config test/jest-e2e.json --runInBand"
   },
   "prisma": {
     "seed": "ts-node --transpile-only prisma/seed.ts"
@@ -43,6 +43,7 @@
     "class-validator": "^0.15.1",
     "nestjs-pino": "^5.3.2",
     "pino-http": "^11.0.0",
+    "puppeteer": "^23.11.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },

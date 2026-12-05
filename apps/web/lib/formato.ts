@@ -33,3 +33,13 @@ export const ORIGEM: Record<string, string> = {
 };
 export const dataHoraBR = (v?: string | null) =>
   v ? new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }) : '—';
+
+export const STATUS_ORCAMENTO: Record<string, string> = {
+  rascunho: 'Rascunho',
+  enviado: 'Enviado',
+  aprovado: 'Aprovado',
+  reprovado: 'Reprovado',
+};
+/** Data (AAAA-MM-DD) daqui a N dias, no fuso de Goiânia. */
+export const diasAFrente = (n: number) =>
+  new Date(Date.now() + n * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });

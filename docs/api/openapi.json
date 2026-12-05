@@ -1014,6 +1014,212 @@
           "Chamados"
         ]
       }
+    },
+    "/v1/orcamentos": {
+      "get": {
+        "operationId": "OrcamentosController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Orcamentos"
+        ]
+      },
+      "post": {
+        "operationId": "OrcamentosController_criar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CriarOrcamentoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orcamentos"
+        ]
+      }
+    },
+    "/v1/orcamentos/{id}": {
+      "get": {
+        "operationId": "OrcamentosController_obter",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Orcamentos"
+        ]
+      },
+      "patch": {
+        "operationId": "OrcamentosController_alterar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrcamentoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orcamentos"
+        ]
+      }
+    },
+    "/v1/orcamentos/{id}/pdf": {
+      "get": {
+        "operationId": "OrcamentosController_pdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Orcamentos"
+        ]
+      }
+    },
+    "/v1/orcamentos/{id}/enviar": {
+      "post": {
+        "operationId": "OrcamentosController_enviar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Orcamentos"
+        ]
+      }
+    },
+    "/v1/orcamentos/{id}/aprovar": {
+      "post": {
+        "operationId": "OrcamentosController_aprovar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Orcamentos"
+        ]
+      }
+    },
+    "/v1/orcamentos/{id}/reprovar": {
+      "post": {
+        "operationId": "OrcamentosController_reprovar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReprovarDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Orcamentos"
+        ]
+      }
     }
   },
   "info": {
@@ -1126,6 +1332,18 @@
         "properties": {}
       },
       "ComentarioDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CriarOrcamentoDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "OrcamentoDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReprovarDto": {
         "type": "object",
         "properties": {}
       }

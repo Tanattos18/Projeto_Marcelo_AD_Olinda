@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { Paperclip } from 'lucide-react';
-import type { UsuarioPublico } from '@refrigeracao/shared';
+import type { Pagina, UsuarioPublico } from '@refrigeracao/shared';
 import { api } from '@/lib/api';
-import { ORIGEM, PRIORIDADE, STATUS_CHAMADO, dataHoraBR, pode } from '@/lib/formato';
+import { ORIGEM, PRIORIDADE, STATUS_CHAMADO, STATUS_ORCAMENTO, brl, dataHoraBR, pode } from '@/lib/formato';
 import { anexarAction, cancelarChamadoAction, comentarChamadoAction, triagemAction } from '../actions';
 import { Comentarios, type Comentario } from '@/components/comentarios';
 import { Form } from '@/components/form';
 import { SlaBadge } from '@/components/sla-badge';
-import { Badge, Card, Label, Select } from '@/components/ui';
+import { Badge, Button, Card, Label, Select } from '@/components/ui';
 
 type Chamado = {
   id: string;
@@ -39,7 +39,11 @@ const area = 'w-full rounded-md border border-border bg-white px-3 py-2 text-sm 
 
 export default async function ChamadoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [eu, c] = await Promise.all([api<UsuarioPublico>('/auth/me'), api<Chamado>(`/chamados/${id}`)]);
+  const [eu, c, orcs] = await Promise.all([
+    api<UsuarioPublico>('/auth/me'),
+    api<Chamado>(`/chamados/${id}`),
+    api<Pagina<{ id: string; numero: string; status: string; total: string }>>(`/orcamentos?chamadoId=${id}`),
+  ]);
   const editor = pode(eu.perfil, 'chamados');
   const aberto = c.status !== 'concluido' && c.status !== 'cancelado';
 
@@ -84,6 +88,26 @@ export default async function ChamadoPage({ params }: { params: Promise<{ id: st
                 <input name="arquivos" type="file" multiple accept="image/*,application/pdf" className="text-sm" aria-label="Anexos" />
               </Form>
             )}
+          </Card>
+
+          <Card className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-medium">Orçamentos</h2>
+              {editor && aberto && (
+                <Link href={`/orcamentos/novo?chamadoId=${c.id}`}>
+                  <Button variant="outline">Novo orçamento</Button>
+                </Link>
+              )}
+            </div>
+            {orcs.itens.length === 0 && <p className="text-sm text-muted">Nenhum orçamento.</p>}
+            <ul className="divide-y divide-border text-sm">
+              {orcs.itens.map((o) => (
+                <li key={o.id} className="flex items-center justify-between py-2">
+                  <Link href={`/orcamentos/${o.id}`} className="font-mono text-primary hover:underline">{o.numero}</Link>
+                  <span className="flex items-center gap-3"><Badge>{STATUS_ORCAMENTO[o.status]}</Badge>{brl(o.total)}</span>
+                </li>
+              ))}
+            </ul>
           </Card>
 
           <Comentarios itens={c.comentarios} action={comentarChamadoAction} entidadeId={c.id} />

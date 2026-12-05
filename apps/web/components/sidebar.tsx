@@ -15,7 +15,7 @@ const ITENS: Item[] = [
   { href: '/', label: 'Início', icon: LayoutDashboard },
   { href: '/clientes', label: 'Clientes', icon: Building2 },
   { href: '/chamados', label: 'Chamados', icon: ClipboardList },
-  { href: '/orcamentos', label: 'Orçamentos', icon: FileText, fatia: 'F4' },
+  { href: '/orcamentos', label: 'Orçamentos', icon: FileText },
   { href: '/os', label: 'Ordens de serviço', icon: Wrench, fatia: 'F5' },
   { href: '/agenda', label: 'Agenda', icon: CalendarDays, fatia: 'F5' },
   { href: '/servicos', label: 'Serviços', icon: Hammer },

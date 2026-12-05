@@ -26,6 +26,9 @@ export async function montarApp(perfis: Perfil[]) {
   const http = request(app.getHttpServer());
   const prisma = app.get(PrismaService);
   await limparBanco(prisma);
+  await prisma.empresaConfig.create({
+    data: { id: 1, razaoSocial: 'Empresa Teste LTDA', nomeFantasia: 'Empresa Teste', cnpj: '11222333000181', enderecoJson: ENDERECO },
+  });
 
   const senhaHash = await hashSenha(SENHA);
   const tokens: Record<string, string> = {};
