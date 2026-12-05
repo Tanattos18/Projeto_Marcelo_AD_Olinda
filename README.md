@@ -15,7 +15,13 @@ Gestão de chamados, orçamentos, OS, estoque, financeiro e NFS-e para empresa d
 - Node 20+ e pnpm (`npm i -g pnpm`)
 - PostgreSQL: **Docker** (`docker compose up -d`) **ou** um PostgreSQL instalado na máquina (veja abaixo)
 
-## Subir localmente
+## Jeito rápido (Windows)
+
+Dê dois cliques em **`iniciar.bat`**. Ele instala o que faltar, cria os `.env`, sobe o banco (`pnpm db:local`),
+aplica as migrations e o seed, inicia API + site numa janela "Servidor - Refrigeracao" e abre o navegador em
+http://localhost:3000. Para encerrar tudo: **`parar.bat`**.
+
+## Subir localmente (manual)
 
 ```bash
 pnpm install
