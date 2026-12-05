@@ -9,6 +9,9 @@ import { AppError } from '../common/app-error';
 import { Roles, UsuarioAtual, UsuarioJwt } from '../common/auth.decorators';
 import { INTERNOS, ListagemQuery, paginar } from '../common/dtos';
 import { escopoOs, OsService } from './os.service';
+import { ExecucaoService } from './execucao.service';
+import { ExecucaoController } from './execucao.controller';
+import { ChecklistModelosController } from './checklist-modelos.controller';
 
 const EDITORES = ['admin', 'gestor', 'atendente'] as const;
 
@@ -166,5 +169,9 @@ export class OsController {
   }
 }
 
-@Module({ controllers: [OsController], providers: [OsService], exports: [OsService] })
+@Module({
+  controllers: [OsController, ExecucaoController, ChecklistModelosController],
+  providers: [OsService, ExecucaoService, ExecucaoController],
+  exports: [OsService, ExecucaoService, ExecucaoController],
+})
 export class OsModule {}

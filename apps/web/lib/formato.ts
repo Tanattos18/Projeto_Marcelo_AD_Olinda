@@ -13,6 +13,7 @@ export const PODE = {
   tecnicos: ['admin', 'gestor'],
   chamados: ['admin', 'gestor', 'atendente'],
   cancelarOs: ['admin', 'gestor'],
+  checklists: ['admin', 'gestor'],
 } satisfies Record<string, Perfil[]>;
 
 export const pode = (perfil: Perfil, recurso: keyof typeof PODE) => (PODE[recurso] as Perfil[]).includes(perfil);

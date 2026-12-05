@@ -68,3 +68,44 @@ export async function cancelarOsAction(_: Estado, f: FormData): Promise<Estado> 
   const id = txt(f, 'id');
   return acao(id, () => api(`/os/${id}/cancelar`, { method: 'POST', body: JSON.stringify({ motivo: txt(f, 'motivo') }) }), 'OS cancelada.');
 }
+
+export async function checklistOsAction(_: Estado, f: FormData): Promise<Estado> {
+  const id = txt(f, 'id');
+  return acao(id, () => api(`/os/${id}/checklist`, { method: 'PUT', body: JSON.stringify({ respostas: JSON.parse(txt(f, 'respostas') || '[]') }) }), 'Checklist salvo.');
+}
+
+export async function laudoOsAction(_: Estado, f: FormData): Promise<Estado> {
+  const id = txt(f, 'id');
+  return acao(
+    id,
+    () => api(`/os/${id}/laudo`, { method: 'PATCH', body: JSON.stringify({ diagnostico: txt(f, 'diagnostico'), solucao: txt(f, 'solucao') }) }),
+    'Laudo salvo.',
+  );
+}
+
+export async function fotosOsAction(_: Estado, f: FormData): Promise<Estado> {
+  const id = txt(f, 'id');
+  const fd = new FormData();
+  fd.set('tipo', txt(f, 'tipo'));
+  f.getAll('fotos').forEach((a) => a instanceof File && a.size > 0 && fd.append('fotos', a));
+  if (!fd.has('fotos')) return { erro: 'Escolha ao menos uma foto.' };
+  return acao(id, () => api(`/os/${id}/fotos`, { method: 'POST', body: fd }), 'Fotos enviadas.');
+}
+
+export async function assinaturaOsAction(_: Estado, f: FormData): Promise<Estado> {
+  const id = txt(f, 'id');
+  const fd = new FormData();
+  fd.set('nome', txt(f, 'nome'));
+  fd.set('assinatura', f.get('assinatura') as File);
+  return acao(id, () => api(`/os/${id}/assinatura`, { method: 'POST', body: fd }), 'Assinatura salva.');
+}
+
+export async function finalizarOsAction(_: Estado, f: FormData): Promise<Estado> {
+  const id = txt(f, 'id');
+  return acao(id, () => api(`/os/${id}/finalizar`, { method: 'POST' }), 'OS finalizada.');
+}
+
+export async function reabrirOsAction(_: Estado, f: FormData): Promise<Estado> {
+  const id = txt(f, 'id');
+  return acao(id, () => api(`/os/${id}/reabrir`, { method: 'POST', body: JSON.stringify({ motivo: txt(f, 'motivo') }) }), 'OS reaberta.');
+}

@@ -3,10 +3,16 @@ import type { UsuarioPublico } from '@refrigeracao/shared';
 import { api } from '@/lib/api';
 import { carregarCatalogo } from '@/lib/catalogo';
 import { STATUS_OS, brl, dataHoraBR, diasAFrente, isoParaLocal, pode } from '@/lib/formato';
-import { agendarOsAction, cancelarOsAction, iniciarOsAction, itensOsAction } from '../actions';
+import {
+  agendarOsAction, assinaturaOsAction, cancelarOsAction, checklistOsAction, finalizarOsAction, fotosOsAction, iniciarOsAction, itensOsAction,
+  laudoOsAction, reabrirOsAction,
+} from '../actions';
+import { FileDown } from 'lucide-react';
+import { AssinaturaPad } from '@/components/assinatura-pad';
+import { ChecklistEditor, type Resposta } from '@/components/checklist-editor';
 import { Form } from '@/components/form';
 import { ItensEditor } from '@/components/itens-editor';
-import { Badge, Campo, Card, Label, Select, Tabela, Td, Th } from '@/components/ui';
+import { Badge, Button, Campo, Card, Label, Select, Tabela, Td, Th } from '@/components/ui';
 
 export type Item = { id: string; servicoId?: string; pecaId?: string; descricao: string; qtd: string; precoUnit: string; total: string };
 export type OsDet = {
@@ -31,11 +37,23 @@ export type OsDet = {
   itensPeca: Item[];
 };
 
+type Execucao = {
+  diagnostico: string | null;
+  solucao: string | null;
+  assinada: boolean;
+  assinaturaNome: string | null;
+  checklist: Resposta[];
+  fotos: { id: string; tipo: string; criadoOffline: boolean }[];
+  reaberturas: { id: string; motivo: string; criadoEm: string }[];
+};
+const TIPO_FOTO: Record<string, string> = { antes: 'Antes', depois: 'Depois', laudo: 'Laudo', assinatura: 'Doc. assinado' };
+
 const area = 'w-full rounded-md border border-border bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-primary';
 
 export default async function OsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [eu, os] = await Promise.all([api<UsuarioPublico>('/auth/me'), api<OsDet>(`/os/${id}`)]);
+  const [eu, os, ex] = await Promise.all([api<UsuarioPublico>('/auth/me'), api<OsDet>(`/os/${id}`), api<Execucao>(`/os/${id}/execucao`)]);
+  const emCampo = os.status === 'em_execucao';
   const editor = pode(eu.perfil, 'chamados');
   const aberta = os.status === 'aberta' || os.status === 'agendada' || os.status === 'em_execucao';
   const [tecnicos, cat] = await Promise.all([
@@ -111,9 +129,108 @@ export default async function OsPage({ params }: { params: Promise<{ id: string 
               </tbody>
             </Tabela>
           )}
+
+          {(emCampo || os.status === 'finalizada') && (
+            <>
+              {ex.checklist.length > 0 && (
+                <Card>
+                  <h2 className="mb-3 font-medium">Checklist</h2>
+                  <Form action={checklistOsAction} enviar="Salvar checklist">
+                    <input type="hidden" name="id" value={os.id} />
+                    <ChecklistEditor inicial={ex.checklist} travado={!emCampo} />
+                  </Form>
+                </Card>
+              )}
+
+              <Card>
+                <h2 className="mb-3 font-medium">Laudo</h2>
+                <Form action={laudoOsAction} enviar="Salvar laudo">
+                  <input type="hidden" name="id" value={os.id} />
+                  <label className="block space-y-1.5">
+                    <span className="text-sm font-medium text-slate-700">Diagnóstico</span>
+                    <textarea name="diagnostico" defaultValue={ex.diagnostico ?? ''} rows={3} disabled={!emCampo} className={area} />
+                  </label>
+                  <label className="block space-y-1.5">
+                    <span className="text-sm font-medium text-slate-700">Solução aplicada</span>
+                    <textarea name="solucao" defaultValue={ex.solucao ?? ''} rows={3} disabled={!emCampo} className={area} />
+                  </label>
+                </Form>
+              </Card>
+
+              <Card className="space-y-4">
+                <h2 className="font-medium">Fotos</h2>
+                {ex.fotos.length === 0 && <p className="text-sm text-muted">Nenhuma foto.</p>}
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {ex.fotos.map((f) => (
+                    <li key={f.id} className="space-y-1">
+                      <a href={`/arquivos/os/${os.id}/fotos/${f.id}`} target="_blank">
+                        <img src={`/arquivos/os/${os.id}/fotos/${f.id}`} alt={`Foto ${TIPO_FOTO[f.tipo]}`} className="aspect-square w-full rounded-md border border-border object-cover" />
+                      </a>
+                      <span className="text-xs text-muted">{TIPO_FOTO[f.tipo]}{f.criadoOffline && ' · offline'}</span>
+                    </li>
+                  ))}
+                </ul>
+                {emCampo && (
+                  <Form action={fotosOsAction} enviar="Enviar fotos" limpar className="flex flex-wrap items-center gap-3">
+                    <input type="hidden" name="id" value={os.id} />
+                    <Select name="tipo" defaultValue="antes" className="w-44" aria-label="Tipo da foto">
+                      {Object.entries(TIPO_FOTO).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                    </Select>
+                    <input name="fotos" type="file" accept="image/*" capture="environment" multiple className="text-sm" aria-label="Fotos" />
+                  </Form>
+                )}
+              </Card>
+
+              <Card className="space-y-3">
+                <h2 className="font-medium">Assinatura do cliente</h2>
+                {ex.assinada && (
+                  <div>
+                    <img src={`/arquivos/os/${os.id}/assinatura`} alt="Assinatura do cliente" className="max-h-28 rounded-md border border-border bg-white" />
+                    <p className="text-sm text-muted">{ex.assinaturaNome}</p>
+                  </div>
+                )}
+                {emCampo && <AssinaturaPad osId={os.id} action={assinaturaOsAction} />}
+              </Card>
+
+              {emCampo && (
+                <Card className="space-y-2">
+                  <p className="text-sm text-muted">Para finalizar: diagnóstico, solução e assinatura (ou foto do documento assinado).</p>
+                  <Form action={finalizarOsAction} enviar="Finalizar OS">
+                    <input type="hidden" name="id" value={os.id} />
+                  </Form>
+                </Card>
+              )}
+            </>
+          )}
         </div>
 
         <div className="space-y-6">
+          <a href={`/arquivos/os/${os.id}/pdf`} target="_blank" className="block">
+            <Button variant="outline" className="w-full"><FileDown className="h-4 w-4" /> PDF da OS</Button>
+          </a>
+
+          {os.status === 'finalizada' && pode(eu.perfil, 'cancelarOs') && (
+            <Card>
+              <details>
+                <summary className="cursor-pointer text-sm font-medium">Reabrir OS</summary>
+                <div className="mt-3">
+                  <Form action={reabrirOsAction} enviar="Reabrir">
+                    <input type="hidden" name="id" value={os.id} />
+                    <textarea name="motivo" required minLength={5} rows={2} placeholder="Motivo (obrigatório)" aria-label="Motivo da reabertura" className={area} />
+                  </Form>
+                </div>
+              </details>
+            </Card>
+          )}
+          {ex.reaberturas.length > 0 && (
+            <Card className="text-sm">
+              <h2 className="mb-2 font-medium">Reaberturas</h2>
+              <ul className="space-y-1">
+                {ex.reaberturas.map((r) => <li key={r.id}><span className="text-muted">{dataHoraBR(r.criadoEm)}</span> — {r.motivo}</li>)}
+              </ul>
+            </Card>
+          )}
+
           {editor && aberta && os.status !== 'em_execucao' && (
             <Card>
               <h2 className="mb-3 font-medium">Agendamento</h2>

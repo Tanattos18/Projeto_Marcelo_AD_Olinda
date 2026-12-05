@@ -1429,6 +1429,378 @@
           "Os"
         ]
       }
+    },
+    "/v1/os/{id}/execucao": {
+      "get": {
+        "operationId": "ExecucaoController_execucao",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Execucao"
+        ]
+      }
+    },
+    "/v1/os/{id}/checklist": {
+      "put": {
+        "operationId": "ExecucaoController_checklist",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChecklistDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Execucao"
+        ]
+      }
+    },
+    "/v1/os/{id}/laudo": {
+      "patch": {
+        "operationId": "ExecucaoController_laudo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LaudoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Execucao"
+        ]
+      }
+    },
+    "/v1/os/{id}/fotos": {
+      "post": {
+        "operationId": "ExecucaoController_fotos",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FotosDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Execucao"
+        ]
+      }
+    },
+    "/v1/os/{id}/fotos/{fotoId}": {
+      "get": {
+        "operationId": "ExecucaoController_foto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fotoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Execucao"
+        ]
+      }
+    },
+    "/v1/os/{id}/assinatura": {
+      "post": {
+        "operationId": "ExecucaoController_assinar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssinaturaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Execucao"
+        ]
+      },
+      "get": {
+        "operationId": "ExecucaoController_assinatura",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Execucao"
+        ]
+      }
+    },
+    "/v1/os/{id}/finalizar": {
+      "post": {
+        "operationId": "ExecucaoController_finalizar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Execucao"
+        ]
+      }
+    },
+    "/v1/os/{id}/reabrir": {
+      "post": {
+        "operationId": "ExecucaoController_reabrir",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReabrirDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Execucao"
+        ]
+      }
+    },
+    "/v1/os/{id}/pdf": {
+      "get": {
+        "operationId": "ExecucaoController_gerarPdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Execucao"
+        ]
+      }
+    },
+    "/v1/checklist-modelos": {
+      "get": {
+        "operationId": "ChecklistModelosController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ChecklistModelos"
+        ]
+      },
+      "post": {
+        "operationId": "ChecklistModelosController_criar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModeloDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ChecklistModelos"
+        ]
+      }
+    },
+    "/v1/checklist-modelos/{id}": {
+      "patch": {
+        "operationId": "ChecklistModelosController_alterar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlterarModeloDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ChecklistModelos"
+        ]
+      }
     }
   },
   "info": {
@@ -1565,6 +1937,34 @@
         "properties": {}
       },
       "AgendarDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ChecklistDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "LaudoDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "FotosDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AssinaturaDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReabrirDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ModeloDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AlterarModeloDto": {
         "type": "object",
         "properties": {}
       }

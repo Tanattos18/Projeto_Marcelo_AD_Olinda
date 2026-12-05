@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import {
   BarChart3, Boxes, CalendarDays, ClipboardList, FileText, LayoutDashboard, Menu, MessageCircle,
-  Receipt, Settings, Users, Wallet, Wrench, X, Building2, Snowflake, Hammer, Package, HardHat,
+  Receipt, Settings, Users, Wallet, Wrench, X, Building2, Snowflake, Hammer, Package, HardHat, ListChecks,
 } from 'lucide-react';
 import type { Perfil } from '@refrigeracao/shared';
 import { cn } from './ui';
@@ -21,6 +21,7 @@ const ITENS: Item[] = [
   { href: '/servicos', label: 'Serviços', icon: Hammer },
   { href: '/pecas', label: 'Peças', icon: Package },
   { href: '/tecnicos', label: 'Técnicos', icon: HardHat },
+  { href: '/checklists', label: 'Checklists', icon: ListChecks },
   { href: '/estoque', label: 'Estoque', icon: Boxes, fatia: 'F7' },
   { href: '/financeiro', label: 'Financeiro', icon: Wallet, fatia: 'F8' },
   { href: '/nfse', label: 'NFS-e', icon: Receipt, fatia: 'F9' },

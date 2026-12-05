@@ -210,19 +210,22 @@ model Equipamento {
 }
 
 model Servico {
-  id          String   @id @default(uuid()) @db.Uuid
-  codigo      String   @unique
-  descricao   String
-  preco       Decimal  @db.Decimal(12, 2)
-  custo       Decimal  @db.Decimal(12, 2)
-  ativo       Boolean  @default(true)
-  criadoPor   String?  @map("criado_por") @db.Uuid
-  alteradoPor String?  @map("alterado_por") @db.Uuid
-  criadoEm    DateTime @default(now()) @map("criado_em")
-  alteradoEm  DateTime @updatedAt @map("alterado_em")
+  id                String   @id @default(uuid()) @db.Uuid
+  /// Checklist aplicado nas OS que têm este serviço (RF-REF-015).
+  checklistModeloId String?  @map("checklist_modelo_id") @db.Uuid
+  codigo            String   @unique
+  descricao         String
+  preco             Decimal  @db.Decimal(12, 2)
+  custo             Decimal  @db.Decimal(12, 2)
+  ativo             Boolean  @default(true)
+  criadoPor         String?  @map("criado_por") @db.Uuid
+  alteradoPor       String?  @map("alterado_por") @db.Uuid
+  criadoEm          DateTime @default(now()) @map("criado_em")
+  alteradoEm        DateTime @updatedAt @map("alterado_em")
 
-  orcamentoItens OrcamentoItem[]
-  osItens        OsItemServico[]
+  orcamentoItens  OrcamentoItem[]
+  osItens         OsItemServico[]
+  checklistModelo ChecklistModelo? @relation(fields: [checklistModeloId], references: [id])
 
   @@map("servico")
 }
@@ -503,6 +506,8 @@ model Os {
   tecnico      Tecnico?        @relation(fields: [tecnicoId], references: [id])
   itensServico OsItemServico[]
   itensPeca    OsItemPeca[]
+  fotos        OsFoto[]
+  reaberturas  OsReabertura[]
 
   @@index([chamadoId])
   @@index([tecnicoId, agendadoPara])
@@ -540,4 +545,63 @@ model OsItemPeca {
 
   @@index([osId])
   @@map("os_item_peca")
+}
+
+model ChecklistModelo {
+  id          String   @id @default(uuid()) @db.Uuid
+  nome        String
+  /// Perguntas, na ordem em que aparecem.
+  itens       String[]
+  ativo       Boolean  @default(true)
+  criadoPor   String?  @map("criado_por") @db.Uuid
+  alteradoPor String?  @map("alterado_por") @db.Uuid
+  criadoEm    DateTime @default(now()) @map("criado_em")
+  alteradoEm  DateTime @updatedAt @map("alterado_em")
+
+  servicos Servico[]
+
+  @@map("checklist_modelo")
+}
+
+enum TipoFoto {
+  antes
+  depois
+  laudo
+  assinatura
+
+  @@map("tipo_foto")
+}
+
+model OsFoto {
+  id            String   @id @default(uuid()) @db.Uuid
+  osId          String   @map("os_id") @db.Uuid
+  tipo          TipoFoto
+  chave         String
+  contentType   String   @map("content_type")
+  tamanho       Int
+  /// Tirada sem internet no app e enviada na sincronização.
+  criadoOffline Boolean  @default(false) @map("criado_offline")
+  /// Id gerado no app: reenvio da mesma foto não duplica (F12).
+  idCliente     String?  @unique @map("id_cliente")
+  criadoPor     String?  @map("criado_por") @db.Uuid
+  criadoEm      DateTime @default(now()) @map("criado_em")
+
+  os Os @relation(fields: [osId], references: [id])
+
+  @@index([osId])
+  @@map("os_foto")
+}
+
+/// RN-REF-010: toda alteração em OS finalizada exige reabertura registrada.
+model OsReabertura {
+  id        String   @id @default(uuid()) @db.Uuid
+  osId      String   @map("os_id") @db.Uuid
+  motivo    String
+  usuarioId String   @map("usuario_id") @db.Uuid
+  criadoEm  DateTime @default(now()) @map("criado_em")
+
+  os Os @relation(fields: [osId], references: [id])
+
+  @@index([osId])
+  @@map("os_reabertura")
 }

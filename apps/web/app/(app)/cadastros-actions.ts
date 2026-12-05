@@ -88,6 +88,7 @@ const servico = (f: FormData) => ({
   descricao: txt(f, 'descricao'),
   preco: numero(f, 'preco'),
   custo: numero(f, 'custo'),
+  checklistModeloId: txt(f, 'checklistModeloId') || null,
 });
 
 export async function criarServicoAction(_: Estado, f: FormData): Promise<Estado> {
@@ -125,4 +126,14 @@ export async function criarTecnicoAction(_: Estado, f: FormData): Promise<Estado
 }
 export async function alterarTecnicoAction(_: Estado, f: FormData): Promise<Estado> {
   return enviar(`/tecnicos/${txt(f, 'id')}`, 'PATCH', { ...tecnico(f), ativo: f.get('ativo') === 'on' }, '/tecnicos');
+}
+
+// ---- Modelos de checklist ----
+const modelo = (f: FormData) => ({ nome: txt(f, 'nome'), itens: txt(f, 'itens').split('\n') });
+
+export async function criarModeloAction(_: Estado, f: FormData): Promise<Estado> {
+  return enviar('/checklist-modelos', 'POST', modelo(f), '/checklists');
+}
+export async function alterarModeloAction(_: Estado, f: FormData): Promise<Estado> {
+  return enviar(`/checklist-modelos/${txt(f, 'id')}`, 'PATCH', { ...modelo(f), ativo: f.get('ativo') === 'on' }, '/checklists');
 }
