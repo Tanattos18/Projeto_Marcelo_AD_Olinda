@@ -9,7 +9,7 @@ import {
 import { ClienteCampos, type ClienteForm } from '@/components/cliente-campos';
 import { EnderecoCampos } from '@/components/endereco-campos';
 import { Form } from '@/components/form';
-import { Badge, Campo, Card, Tabela, Td, Th } from '@/components/ui';
+import { Badge, Button, Campo, Card, Tabela, Td, Th } from '@/components/ui';
 
 type Equipamento = {
   id: string;
@@ -81,9 +81,21 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
 
       <div>
         <Link href="/clientes" className="text-sm text-primary hover:underline">← Clientes</Link>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold">
-          {c.nome} {!c.ativo && <Badge tom="inativo">inativo</Badge>}
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="flex items-center gap-2 text-2xl font-semibold">
+            {c.nome} {!c.ativo && <Badge tom="inativo">inativo</Badge>}
+          </h1>
+          <div className="flex gap-2">
+            <Link href={`/chamados?${new URLSearchParams({ q: c.nome, escopo: 'todos' })}`}>
+              <Button variant="outline">Chamados</Button>
+            </Link>
+            {c.ativo && pode(eu.perfil, 'chamados') && (
+              <Link href={`/chamados/novo?clienteId=${c.id}`}>
+                <Button>Abrir chamado</Button>
+              </Link>
+            )}
+          </div>
+        </div>
       </div>
 
       <details className="group" open={false}>

@@ -100,6 +100,8 @@ model EmpresaConfig {
   numeracaoJson      Json?    @map("numeracao_json")
   /// Pendente (F8): fórmula de comissão.
   regraComissaoJson  Json?    @map("regra_comissao_json")
+  /// Horas de SLA por prioridade: { baixa, media, alta, urgente }.
+  slaJson            Json     @default("{\"baixa\":72,\"media\":48,\"alta\":24,\"urgente\":4}") @map("sla_json")
   criadoPor          String?  @map("criado_por") @db.Uuid
   alteradoPor        String?  @map("alterado_por") @db.Uuid
   criadoEm           DateTime @default(now()) @map("criado_em")
@@ -157,6 +159,7 @@ model Cliente {
 
   locais   Local[]
   convites PortalConvite[]
+  chamados Chamado[]
 
   @@index([nome])
   @@map("cliente")
@@ -178,6 +181,7 @@ model Local {
 
   cliente      Cliente       @relation(fields: [clienteId], references: [id])
   equipamentos Equipamento[]
+  chamados     Chamado[]
 
   @@index([clienteId])
   @@map("local")
@@ -198,7 +202,8 @@ model Equipamento {
   criadoEm    DateTime  @default(now()) @map("criado_em")
   alteradoEm  DateTime  @updatedAt @map("alterado_em")
 
-  local Local @relation(fields: [localId], references: [id])
+  local    Local     @relation(fields: [localId], references: [id])
+  chamados Chamado[]
 
   @@index([localId])
   @@map("equipamento")
@@ -253,4 +258,128 @@ model Tecnico {
   usuario Usuario @relation(fields: [usuarioId], references: [id])
 
   @@map("tecnico")
+}
+
+/// Contador sequencial por tipo e ano (RN-REF-009).
+model Sequencia {
+  tipo   String
+  ano    Int
+  ultimo Int
+
+  @@id([tipo, ano])
+  @@map("sequencia")
+}
+
+enum Prioridade {
+  baixa
+  media
+  alta
+  urgente
+
+  @@map("prioridade")
+}
+
+enum StatusChamado {
+  aberto
+  em_triagem
+  em_atendimento
+  concluido
+  cancelado
+
+  @@map("status_chamado")
+}
+
+enum OrigemChamado {
+  interno
+  telefone
+  whatsapp
+  email
+  portal
+
+  @@map("origem_chamado")
+}
+
+model Chamado {
+  id              String        @id @default(uuid()) @db.Uuid
+  numero          String        @unique
+  clienteId       String        @map("cliente_id") @db.Uuid
+  localId         String?       @map("local_id") @db.Uuid
+  equipamentoId   String?       @map("equipamento_id") @db.Uuid
+  descricao       String
+  prioridade      Prioridade
+  slaHoras        Int           @map("sla_horas")
+  slaVenceEm      DateTime      @map("sla_vence_em")
+  status          StatusChamado @default(aberto)
+  origem          OrigemChamado
+  encerradoMotivo String?       @map("encerrado_motivo")
+  encerradoEm     DateTime?     @map("encerrado_em")
+  criadoPor       String?       @map("criado_por") @db.Uuid
+  alteradoPor     String?       @map("alterado_por") @db.Uuid
+  criadoEm        DateTime      @default(now()) @map("criado_em")
+  alteradoEm      DateTime      @updatedAt @map("alterado_em")
+
+  cliente     Cliente            @relation(fields: [clienteId], references: [id])
+  local       Local?             @relation(fields: [localId], references: [id])
+  equipamento Equipamento?       @relation(fields: [equipamentoId], references: [id])
+  historico   ChamadoHistorico[]
+  anexos      ChamadoAnexo[]
+
+  @@index([clienteId])
+  @@index([status])
+  @@map("chamado")
+}
+
+model ChamadoHistorico {
+  id             String         @id @default(uuid()) @db.Uuid
+  chamadoId      String         @map("chamado_id") @db.Uuid
+  statusDe       StatusChamado? @map("status_de")
+  statusPara     StatusChamado  @map("status_para")
+  prioridadeDe   Prioridade?    @map("prioridade_de")
+  prioridadePara Prioridade?    @map("prioridade_para")
+  observacao     String?
+  usuarioId      String?        @map("usuario_id") @db.Uuid
+  criadoEm       DateTime       @default(now()) @map("criado_em")
+
+  chamado Chamado @relation(fields: [chamadoId], references: [id])
+
+  @@index([chamadoId])
+  @@map("chamado_historico")
+}
+
+model ChamadoAnexo {
+  id          String   @id @default(uuid()) @db.Uuid
+  chamadoId   String   @map("chamado_id") @db.Uuid
+  nome        String
+  chave       String
+  contentType String   @map("content_type")
+  tamanho     Int
+  criadoPor   String?  @map("criado_por") @db.Uuid
+  criadoEm    DateTime @default(now()) @map("criado_em")
+
+  chamado Chamado @relation(fields: [chamadoId], references: [id])
+
+  @@index([chamadoId])
+  @@map("chamado_anexo")
+}
+
+enum AutorTipo {
+  interno
+  cliente
+
+  @@map("autor_tipo")
+}
+
+/// Comentário de chamado ou OS. Comentário de cliente é sempre visível à empresa; interno nunca ao cliente (RN-REF-012).
+model Comentario {
+  id             String    @id @default(uuid()) @db.Uuid
+  entidade       String
+  entidadeId     String    @map("entidade_id") @db.Uuid
+  autorId        String    @map("autor_id") @db.Uuid
+  autorTipo      AutorTipo @map("autor_tipo")
+  visivelCliente Boolean   @map("visivel_cliente")
+  corpo          String
+  criadoEm       DateTime  @default(now()) @map("criado_em")
+
+  @@index([entidade, entidadeId])
+  @@map("comentario")
 }

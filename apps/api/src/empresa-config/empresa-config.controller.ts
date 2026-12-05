@@ -1,10 +1,18 @@
 import { Body, Controller, Get, Module, Put } from '@nestjs/common';
 import { Type } from 'class-transformer';
-import { IsEmail, IsOptional, IsString, Matches, ValidateNested } from 'class-validator';
+import { IsEmail, IsInt, IsOptional, IsString, Matches, Max, Min, ValidateNested } from 'class-validator';
 import { EnderecoDto, SoDigitos } from '../common/dtos';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { Roles, UsuarioAtual, UsuarioJwt } from '../common/auth.decorators';
+
+/** Horas de SLA por prioridade (RN-REF-005). */
+class SlaDto {
+  @IsInt() @Min(1) @Max(720) baixa: number;
+  @IsInt() @Min(1) @Max(720) media: number;
+  @IsInt() @Min(1) @Max(720) alta: number;
+  @IsInt() @Min(1) @Max(720) urgente: number;
+}
 
 class EmpresaConfigDto {
   @IsString() razaoSocial: string;
@@ -14,6 +22,7 @@ class EmpresaConfigDto {
   @IsOptional() @IsEmail() email?: string;
   @IsOptional() @IsString() telefone?: string;
   @ValidateNested() @Type(() => EnderecoDto) enderecoJson: EnderecoDto;
+  @IsOptional() @ValidateNested() @Type(() => SlaDto) slaJson?: SlaDto;
 }
 
 @Controller('empresa-config')
@@ -32,7 +41,13 @@ export class EmpresaConfigController {
   @Roles('admin')
   @Put()
   salvar(@Body() dto: EmpresaConfigDto, @UsuarioAtual() u: UsuarioJwt) {
-    const data = { ...dto, enderecoJson: { ...dto.enderecoJson }, alteradoPor: u.sub };
+    const { slaJson, ...resto } = dto;
+    const data = {
+      ...resto,
+      enderecoJson: { ...dto.enderecoJson },
+      ...(slaJson && { slaJson: { ...slaJson } }),
+      alteradoPor: u.sub,
+    };
     return this.prisma.$transaction(async (tx) => {
       const antes = await tx.empresaConfig.findUnique({ where: { id: 1 } });
       const depois = await tx.empresaConfig.upsert({

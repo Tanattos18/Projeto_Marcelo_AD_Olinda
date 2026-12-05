@@ -98,6 +98,7 @@ export async function salvarEmpresaAction(_: Estado, f: FormData): Promise<Estad
           uf: txt(f, 'end.uf'),
           cep: txt(f, 'end.cep'),
         },
+        slaJson: Object.fromEntries(['baixa', 'media', 'alta', 'urgente'].map((p) => [p, Number(txt(f, `sla.${p}`))])),
       }),
     });
   } catch (e) {

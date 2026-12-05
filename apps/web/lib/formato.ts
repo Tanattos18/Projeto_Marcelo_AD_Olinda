@@ -11,6 +11,25 @@ export const PODE = {
   servicos: ['admin', 'gestor'],
   pecas: ['admin', 'gestor', 'estoque'],
   tecnicos: ['admin', 'gestor'],
+  chamados: ['admin', 'gestor', 'atendente'],
 } satisfies Record<string, Perfil[]>;
 
 export const pode = (perfil: Perfil, recurso: keyof typeof PODE) => (PODE[recurso] as Perfil[]).includes(perfil);
+
+export const STATUS_CHAMADO: Record<string, string> = {
+  aberto: 'Aberto',
+  em_triagem: 'Em triagem',
+  em_atendimento: 'Em atendimento',
+  concluido: 'Concluído',
+  cancelado: 'Cancelado',
+};
+export const PRIORIDADE: Record<string, string> = { baixa: 'Baixa', media: 'Média', alta: 'Alta', urgente: 'Urgente' };
+export const ORIGEM: Record<string, string> = {
+  interno: 'Interno',
+  telefone: 'Telefone',
+  whatsapp: 'WhatsApp',
+  email: 'E-mail',
+  portal: 'Portal do cliente',
+};
+export const dataHoraBR = (v?: string | null) =>
+  v ? new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }) : '—';

@@ -24,7 +24,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     ...init,
     cache: 'no-store',
     headers: {
-      'content-type': 'application/json',
+      // FormData (upload): o fetch define o multipart com boundary sozinho.
+      ...(!(init.body instanceof FormData) && { 'content-type': 'application/json' }),
       ...(at ? { authorization: `Bearer ${at}` } : {}),
       ...(ip ? { 'x-forwarded-for': ip } : {}),
       ...init.headers,

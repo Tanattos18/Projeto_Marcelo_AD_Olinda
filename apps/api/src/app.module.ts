@@ -12,6 +12,9 @@ import { PortalConvitesModule } from './portal-convites/portal-convites.controll
 import { ClientesModule } from './clientes/clientes.controller';
 import { CatalogoModule } from './catalogo/catalogo.controller';
 import { TecnicosModule } from './tecnicos/tecnicos.controller';
+import { StorageModule } from './storage/storage.service';
+import { ComentariosModule } from './comentarios/comentarios.service';
+import { ChamadosModule } from './chamados/chamados.controller';
 import { JwtAuthGuard, RolesGuard } from './common/auth.guards';
 import { erroValidacao } from './common/validacao';
 import { HttpExceptionFilter } from './common/http-exception.filter';
@@ -44,6 +47,9 @@ const TESTE = process.env.NODE_ENV === 'test';
     ClientesModule,
     CatalogoModule,
     TecnicosModule,
+    StorageModule,
+    ComentariosModule,
+    ChamadosModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

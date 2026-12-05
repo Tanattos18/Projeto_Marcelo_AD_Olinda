@@ -802,6 +802,218 @@
           "Tecnicos"
         ]
       }
+    },
+    "/v1/chamados": {
+      "get": {
+        "operationId": "ChamadosController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Chamados"
+        ]
+      },
+      "post": {
+        "operationId": "ChamadosController_criar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CriarChamadoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Chamados"
+        ]
+      }
+    },
+    "/v1/chamados/{id}": {
+      "get": {
+        "operationId": "ChamadosController_obter",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Chamados"
+        ]
+      }
+    },
+    "/v1/chamados/{id}/triagem": {
+      "patch": {
+        "operationId": "ChamadosController_triagem",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriagemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Chamados"
+        ]
+      }
+    },
+    "/v1/chamados/{id}/cancelar": {
+      "post": {
+        "operationId": "ChamadosController_cancelar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelarDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Chamados"
+        ]
+      }
+    },
+    "/v1/chamados/{id}/anexos": {
+      "post": {
+        "operationId": "ChamadosController_anexar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Chamados"
+        ]
+      }
+    },
+    "/v1/chamados/{id}/anexos/{anexoId}": {
+      "get": {
+        "operationId": "ChamadosController_baixarAnexo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "anexoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Chamados"
+        ]
+      }
+    },
+    "/v1/chamados/{id}/comentarios": {
+      "post": {
+        "operationId": "ChamadosController_comentar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComentarioDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Chamados"
+        ]
+      }
     }
   },
   "info": {
@@ -898,6 +1110,22 @@
         "properties": {}
       },
       "AlterarTecnicoDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CriarChamadoDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "TriagemDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CancelarDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ComentarioDto": {
         "type": "object",
         "properties": {}
       }

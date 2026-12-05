@@ -13,6 +13,7 @@ type Config = {
   email: string | null;
   telefone: string | null;
   enderecoJson: Endereco;
+  slaJson: { baixa: number; media: number; alta: number; urgente: number };
 };
 
 export default async function ConfiguracoesPage() {
@@ -32,6 +33,13 @@ export default async function ConfiguracoesPage() {
           </div>
           <h2 className="pt-2 font-medium">Endereço</h2>
           <EnderecoCampos valor={c.enderecoJson} />
+          <h2 className="pt-2 font-medium">SLA por prioridade (horas para atendimento)</h2>
+          <div className="grid gap-4 sm:grid-cols-4">
+            <Campo nome="sla.urgente" label="Urgente" valor={c.slaJson.urgente} type="number" min={1} required />
+            <Campo nome="sla.alta" label="Alta" valor={c.slaJson.alta} type="number" min={1} required />
+            <Campo nome="sla.media" label="Média" valor={c.slaJson.media} type="number" min={1} required />
+            <Campo nome="sla.baixa" label="Baixa" valor={c.slaJson.baixa} type="number" min={1} required />
+          </div>
         </Form>
       </Card>
     </div>
