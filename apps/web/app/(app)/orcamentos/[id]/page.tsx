@@ -25,6 +25,7 @@ type Orcamento = {
   reprovadoMotivo: string | null;
   itens: { id: string; tipo: 'servico' | 'peca'; servicoId: string | null; pecaId: string | null; descricao: string; qtd: string; precoUnit: string; total: string }[];
   chamado: { id: string; numero: string; descricao: string; cliente: { id: string; nome: string } };
+  os: { id: string; numero: string } | null;
 };
 
 const area = 'w-full rounded-md border border-border bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-primary';
@@ -59,6 +60,9 @@ export default async function OrcamentoPage({ params }: { params: Promise<{ id: 
         <Card className="text-sm">
           Aprovado em <b>{dataHoraBR(o.aprovadoEm)}</b> via {o.aprovadoVia === 'portal' ? 'portal do cliente' : 'aprovação interna'}
           {o.aprovadoIp && ` · IP ${o.aprovadoIp}`}.
+          {o.os && (
+            <> OS gerada: <Link href={`/os/${o.os.id}`} className="font-mono text-primary hover:underline">{o.os.numero}</Link></>
+          )}
         </Card>
       )}
       {o.reprovadoMotivo && <Card className="text-sm text-danger">Reprovado: {o.reprovadoMotivo}</Card>}

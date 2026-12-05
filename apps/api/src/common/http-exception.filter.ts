@@ -36,6 +36,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2025') {
       return [HttpStatus.NOT_FOUND, { code: 'NOT_FOUND', message: 'Registro não encontrado.' }];
     }
+    // Corrida que passou da checagem amigável e bateu no EXCLUDE do banco (RN-REF-003).
+    if (e instanceof Error && e.message.includes('os_sem_conflito')) {
+      return [HttpStatus.CONFLICT, { code: 'AGENDA_CONFLITO', message: 'O técnico já tem OS nesse horário.' }];
+    }
     this.logger.error(e);
     return [HttpStatus.INTERNAL_SERVER_ERROR, { code: 'INTERNAL', message: 'Erro interno.' }];
   }

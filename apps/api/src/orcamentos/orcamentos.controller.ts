@@ -10,6 +10,8 @@ import { Roles, UsuarioAtual, UsuarioJwt } from '../common/auth.decorators';
 import { INTERNOS, ListagemQuery, paginar, VazioUndefined } from '../common/dtos';
 import { ChamadosModule } from '../chamados/chamados.controller';
 import { OrcamentosService } from './orcamentos.service';
+import { OsModule } from '../os/os.controller';
+import { OsService } from '../os/os.service';
 
 const EDITORES = ['admin', 'gestor', 'atendente'] as const;
 
@@ -48,6 +50,7 @@ export class OrcamentosController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly orcamentos: OrcamentosService,
+    private readonly os: OsService,
   ) {}
 
   @Get()
@@ -84,6 +87,7 @@ export class OrcamentosController {
       include: {
         itens: { orderBy: { ordem: 'asc' } },
         chamado: { select: { id: true, numero: true, descricao: true, status: true, cliente: { select: { id: true, nome: true, telefone: true, email: true } } } },
+        os: { select: { id: true, numero: true } },
       },
     });
   }
@@ -117,7 +121,7 @@ export class OrcamentosController {
   @Roles(...EDITORES)
   @Post(':id/aprovar')
   aprovar(@Param('id', ParseUUIDPipe) id: string, @UsuarioAtual() u: UsuarioJwt, @Ip() ip: string) {
-    return this.orcamentos.aprovar(id, { usuarioId: u.sub, ip, via: 'interno' });
+    return this.orcamentos.aprovar(id, { usuarioId: u.sub, ip, via: 'interno' }, (tx, oid) => this.os.gerarDeOrcamento(tx, oid, u.sub));
   }
 
   @Roles(...EDITORES)
@@ -127,5 +131,5 @@ export class OrcamentosController {
   }
 }
 
-@Module({ imports: [ChamadosModule], controllers: [OrcamentosController], providers: [OrcamentosService], exports: [OrcamentosService] })
+@Module({ imports: [ChamadosModule, OsModule], controllers: [OrcamentosController], providers: [OrcamentosService], exports: [OrcamentosService] })
 export class OrcamentosModule {}

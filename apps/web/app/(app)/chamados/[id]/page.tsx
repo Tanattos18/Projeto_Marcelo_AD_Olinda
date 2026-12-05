@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { Paperclip } from 'lucide-react';
 import type { Pagina, UsuarioPublico } from '@refrigeracao/shared';
 import { api } from '@/lib/api';
-import { ORIGEM, PRIORIDADE, STATUS_CHAMADO, STATUS_ORCAMENTO, brl, dataHoraBR, pode } from '@/lib/formato';
+import { ORIGEM, PRIORIDADE, STATUS_CHAMADO, STATUS_ORCAMENTO, STATUS_OS, brl, dataHoraBR, pode } from '@/lib/formato';
+import { criarOsDiretaAction } from '../../os/actions';
 import { anexarAction, cancelarChamadoAction, comentarChamadoAction, triagemAction } from '../actions';
 import { Comentarios, type Comentario } from '@/components/comentarios';
 import { Form } from '@/components/form';
@@ -44,6 +45,7 @@ export default async function ChamadoPage({ params }: { params: Promise<{ id: st
     api<Chamado>(`/chamados/${id}`),
     api<Pagina<{ id: string; numero: string; status: string; total: string }>>(`/orcamentos?chamadoId=${id}`),
   ]);
+  const ordens = await api<Pagina<{ id: string; numero: string; status: string; agendadoPara: string | null }>>(`/os?chamadoId=${id}`);
   const editor = pode(eu.perfil, 'chamados');
   const aberto = c.status !== 'concluido' && c.status !== 'cancelado';
 
@@ -105,6 +107,26 @@ export default async function ChamadoPage({ params }: { params: Promise<{ id: st
                 <li key={o.id} className="flex items-center justify-between py-2">
                   <Link href={`/orcamentos/${o.id}`} className="font-mono text-primary hover:underline">{o.numero}</Link>
                   <span className="flex items-center gap-3"><Badge>{STATUS_ORCAMENTO[o.status]}</Badge>{brl(o.total)}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+
+          <Card className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-medium">Ordens de serviço</h2>
+              {editor && aberto && (
+                <Form action={criarOsDiretaAction} enviar="Gerar OS sem orçamento" className="flex">
+                  <input type="hidden" name="chamadoId" value={c.id} />
+                </Form>
+              )}
+            </div>
+            {ordens.itens.length === 0 && <p className="text-sm text-muted">Nenhuma OS. Aprovar um orçamento gera a OS automaticamente.</p>}
+            <ul className="divide-y divide-border text-sm">
+              {ordens.itens.map((o) => (
+                <li key={o.id} className="flex items-center justify-between py-2">
+                  <Link href={`/os/${o.id}`} className="font-mono text-primary hover:underline">{o.numero}</Link>
+                  <span className="flex items-center gap-3 text-muted">{dataHoraBR(o.agendadoPara)}<Badge>{STATUS_OS[o.status]}</Badge></span>
                 </li>
               ))}
             </ul>

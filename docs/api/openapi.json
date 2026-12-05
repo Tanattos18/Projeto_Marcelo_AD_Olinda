@@ -1220,6 +1220,215 @@
           "Orcamentos"
         ]
       }
+    },
+    "/v1/os": {
+      "get": {
+        "operationId": "OsController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Os"
+        ]
+      },
+      "post": {
+        "operationId": "OsController_criar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CriarOsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Os"
+        ]
+      }
+    },
+    "/v1/os/{id}": {
+      "get": {
+        "operationId": "OsController_obter",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Os"
+        ]
+      }
+    },
+    "/v1/os/{id}/itens": {
+      "patch": {
+        "operationId": "OsController_itens",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItensOsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Os"
+        ]
+      }
+    },
+    "/v1/os/{id}/agendar": {
+      "patch": {
+        "operationId": "OsController_agendar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgendarDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Os"
+        ]
+      }
+    },
+    "/v1/os/{id}/iniciar": {
+      "post": {
+        "operationId": "OsController_iniciar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Os"
+        ]
+      }
+    },
+    "/v1/os/{id}/cancelar": {
+      "post": {
+        "operationId": "OsController_cancelar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelarDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Os"
+        ]
+      }
+    },
+    "/v1/agenda": {
+      "get": {
+        "operationId": "OsController_agenda",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Os"
+        ]
+      }
     }
   },
   "info": {
@@ -1344,6 +1553,18 @@
         "properties": {}
       },
       "ReprovarDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CriarOsDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ItensOsDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AgendarDto": {
         "type": "object",
         "properties": {}
       }
