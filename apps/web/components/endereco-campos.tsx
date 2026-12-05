@@ -33,6 +33,7 @@ export function EnderecoCampos({ valor, prefixo = 'end' }: { valor?: Partial<End
       set('bairro', r.bairro);
       set('cidade', r.localidade);
       set('uf', r.uf);
+      set('ibge', r.ibge);
       form.current?.querySelector<HTMLInputElement>(`[name="${prefixo}.numero"]`)?.focus();
     } catch {
       setAviso('Não foi possível consultar o CEP; preencha manualmente.');
@@ -41,6 +42,7 @@ export function EnderecoCampos({ valor, prefixo = 'end' }: { valor?: Partial<End
 
   return (
     <div ref={form} className="grid gap-4 sm:grid-cols-6">
+      <input type="hidden" name={`${prefixo}.ibge`} defaultValue={valor?.ibge ?? ''} />
       {CAMPOS.map(({ k, label, col, obrigatorio }) => (
         <label key={k} className={`block space-y-1.5 ${col}`}>
           <span className="text-sm font-medium text-slate-700">{label}</span>

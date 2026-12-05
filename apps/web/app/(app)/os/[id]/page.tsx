@@ -4,6 +4,8 @@ import { api } from '@/lib/api';
 import { carregarCatalogo } from '@/lib/catalogo';
 import { STATUS_OS, brl, dataBR, dataHoraBR, diasAFrente, isoParaLocal, pode } from '@/lib/formato';
 import { faturarAction } from '../../financeiro/actions';
+import { emitirNfseOsAction } from '../../nfse/actions';
+import { NotaFiscal, type Nota } from '@/components/nfse-card';
 import {
   agendarOsAction, assinaturaOsAction, cancelarOsAction, checklistOsAction, finalizarOsAction, fotosOsAction, iniciarOsAction, itensOsAction,
   laudoOsAction, reabrirOsAction, autorizarEstoqueAction,
@@ -58,6 +60,7 @@ export default async function OsPage({ params }: { params: Promise<{ id: string 
   const emCampo = os.status === 'em_execucao';
   const verFinanceiro = os.status === 'finalizada' && (pode(eu.perfil, 'financeiro') || eu.perfil === 'atendente');
   const contas = verFinanceiro ? await api<{ id: string; parcelaNum: number; parcelas: number; valor: string; vencimento: string; status: string }[]>(`/os/${id}/contas`) : [];
+  const notas = os.status === 'finalizada' && (pode(eu.perfil, 'financeiro') || eu.perfil === 'atendente') ? (await api<{ itens: Nota[] }>(`/nfse?osId=${id}`)).itens : [];
   const faltas = emCampo ? await api<{ pecaId: string; descricao: string; necessario: string; saldo: string }[]>(`/os/${id}/faltas-estoque`) : [];
   const editor = pode(eu.perfil, 'chamados');
   const aberta = os.status === 'aberta' || os.status === 'agendada' || os.status === 'em_execucao';
@@ -251,6 +254,18 @@ export default async function OsPage({ params }: { params: Promise<{ id: string 
                 </Form>
               ) : (
                 <p className="text-sm text-muted">Ainda não faturada.</p>
+              )}
+            </Card>
+          )}
+
+          {os.status === 'finalizada' && (pode(eu.perfil, 'financeiro') || eu.perfil === 'atendente') && (
+            <Card className="space-y-3">
+              <h2 className="font-medium">Nota fiscal (NFS-e)</h2>
+              {notas.map((n) => <NotaFiscal key={n.id} n={n} podeCancelar={pode(eu.perfil, 'cancelarOs')} />)}
+              {!notas.some((n) => n.status === 'autorizada' || n.status === 'processando') && pode(eu.perfil, 'financeiro') && (
+                <Form action={emitirNfseOsAction} enviar="Emitir NFS-e">
+                  <input type="hidden" name="osId" value={os.id} />
+                </Form>
               )}
             </Card>
           )}

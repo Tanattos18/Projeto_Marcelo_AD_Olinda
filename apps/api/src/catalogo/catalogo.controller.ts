@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Module, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { PartialType } from '@nestjs/swagger';
-import { IsBoolean, IsNumber, IsOptional, IsString, IsUUID, Length, Min, ValidateIf } from 'class-validator';
+import { IsBoolean, IsNumber, IsOptional, IsString, IsUUID, Length, Matches, Min, ValidateIf } from 'class-validator';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -17,6 +17,8 @@ class ServicoDto {
   @IsOptional() @IsBoolean() ativo?: boolean;
   /** null remove o checklist do serviço. */
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsUUID() checklistModeloId?: string | null;
+  /** Item da lista de serviços (LC 116), ex.: 14.01. */
+  @IsOptional() @ValidateIf((_, v) => v !== null && v !== '') @Matches(/^\d{1,2}\.\d{2}$/, { message: 'código fiscal no formato 14.01' }) codigoFiscal?: string | null;
 }
 class AlterarServicoDto extends PartialType(ServicoDto) {}
 

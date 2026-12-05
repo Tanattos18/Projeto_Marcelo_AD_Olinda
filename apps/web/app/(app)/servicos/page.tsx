@@ -5,7 +5,7 @@ import { alterarServicoAction, criarServicoAction } from '../cadastros-actions';
 import { Form } from '@/components/form';
 import { Badge, Button, Campo, Card, Input, Select, Tabela, Td, Th } from '@/components/ui';
 
-type Servico = { id: string; codigo: string; descricao: string; preco: string; custo: string; ativo: boolean; checklistModeloId: string | null };
+type Servico = { id: string; codigo: string; descricao: string; preco: string; custo: string; ativo: boolean; checklistModeloId: string | null; codigoFiscal: string | null };
 type Modelo = { id: string; nome: string; ativo: boolean };
 
 function Campos({ s, modelos }: { s?: Servico; modelos: Modelo[] }) {
@@ -22,6 +22,7 @@ function Campos({ s, modelos }: { s?: Servico; modelos: Modelo[] }) {
       <Campo nome="descricao" label="Descrição" valor={s?.descricao} required className="sm:col-span-3" />
       <Campo nome="preco" label="Preço (R$)" valor={s?.preco} required inputMode="decimal" />
       <Campo nome="custo" label="Custo (R$)" valor={s?.custo} required inputMode="decimal" />
+      <Campo nome="codigoFiscal" label="Código fiscal NFS-e (LC 116)" valor={s?.codigoFiscal} placeholder="14.01" pattern="\d{1,2}\.\d{2}" className="sm:col-span-2" />
     </div>
   );
 }

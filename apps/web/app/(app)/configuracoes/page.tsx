@@ -14,6 +14,8 @@ type Config = {
   telefone: string | null;
   enderecoJson: Endereco;
   slaJson: { baixa: number; media: number; alta: number; urgente: number };
+  nfseJson: { optanteSimples: boolean; aliquotaIss: number; codigoTributarioMunicipio?: string; incluirPecas: boolean } | null;
+  regraComissaoJson: { base: 'servicos_e_pecas' | 'servicos' } | null;
 };
 
 export default async function ConfiguracoesPage() {
@@ -33,6 +35,23 @@ export default async function ConfiguracoesPage() {
           </div>
           <h2 className="pt-2 font-medium">Endereço</h2>
           <EnderecoCampos valor={c.enderecoJson} />
+          <h2 className="pt-2 font-medium">Fiscal (NFS-e Goiânia)</h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Campo nome="nfse.aliquotaIss" label="Alíquota ISS (%)" valor={c.nfseJson?.aliquotaIss} inputMode="decimal" placeholder="ex.: 2" />
+            <Campo nome="nfse.codigoTributarioMunicipio" label="Código tributário municipal" valor={c.nfseJson?.codigoTributarioMunicipio} />
+            <div className="space-y-2 pt-6 text-sm">
+              <label className="flex items-center gap-2"><input type="checkbox" name="nfse.optanteSimples" defaultChecked={c.nfseJson?.optanteSimples ?? true} className="h-4 w-4 accent-primary" /> Optante do Simples Nacional</label>
+              <label className="flex items-center gap-2"><input type="checkbox" name="nfse.incluirPecas" defaultChecked={c.nfseJson?.incluirPecas ?? true} className="h-4 w-4 accent-primary" /> Incluir peças no valor da NFS-e</label>
+            </div>
+          </div>
+          <h2 className="pt-2 font-medium">Comissão dos técnicos</h2>
+          <label className="flex items-center gap-3 text-sm">
+            Base da comissão:
+            <select name="comissao.base" defaultValue={c.regraComissaoJson?.base ?? 'servicos_e_pecas'} className="h-10 rounded-md border border-border bg-white px-3">
+              <option value="servicos_e_pecas">Serviços + peças (com desconto)</option>
+              <option value="servicos">Só serviços</option>
+            </select>
+          </label>
           <h2 className="pt-2 font-medium">SLA por prioridade (horas para atendimento)</h2>
           <div className="grid gap-4 sm:grid-cols-4">
             <Campo nome="sla.urgente" label="Urgente" valor={c.slaJson.urgente} type="number" min={1} required />

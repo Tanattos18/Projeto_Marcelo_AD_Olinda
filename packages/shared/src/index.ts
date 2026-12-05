@@ -90,6 +90,8 @@ export interface Endereco {
   cidade: string;
   uf: string;
   cep: string;
+  /** Código IBGE do município (preenchido pela busca de CEP). */
+  ibge?: string;
 }
 
 export interface Pagina<T> {

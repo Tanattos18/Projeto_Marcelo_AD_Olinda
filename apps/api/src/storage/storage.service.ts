@@ -31,7 +31,7 @@ export class StorageService {
 
   /** Grava e devolve a chave. `pasta` organiza por entidade (ex.: chamados/<id>). */
   async salvar(pasta: string, conteudo: Buffer, contentType: string): Promise<string> {
-    const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' }[contentType] ?? 'bin';
+    const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf', 'application/xml': 'xml' }[contentType] ?? 'bin';
     const chave = `${pasta}/${randomUUID()}.${ext}`;
     if (this.s3) {
       await this.s3.send(new PutObjectCommand({ Bucket: this.bucket, Key: chave, Body: conteudo, ContentType: contentType }));

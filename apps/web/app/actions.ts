@@ -97,7 +97,17 @@ export async function salvarEmpresaAction(_: Estado, f: FormData): Promise<Estad
           cidade: txt(f, 'end.cidade'),
           uf: txt(f, 'end.uf'),
           cep: txt(f, 'end.cep'),
+          ibge: opc('end.ibge'),
         },
+        ...(txt(f, 'nfse.aliquotaIss') && {
+          nfseJson: {
+            aliquotaIss: Number(txt(f, 'nfse.aliquotaIss').replace(',', '.')),
+            codigoTributarioMunicipio: opc('nfse.codigoTributarioMunicipio'),
+            optanteSimples: f.get('nfse.optanteSimples') === 'on',
+            incluirPecas: f.get('nfse.incluirPecas') === 'on',
+          },
+        }),
+        regraComissaoJson: { base: txt(f, 'comissao.base') || 'servicos_e_pecas' },
         slaJson: Object.fromEntries(['baixa', 'media', 'alta', 'urgente'].map((p) => [p, Number(txt(f, `sla.${p}`))])),
       }),
     });

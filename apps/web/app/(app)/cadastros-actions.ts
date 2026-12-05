@@ -11,7 +11,7 @@ const numero = (f: FormData, k: string) => {
   return Number(v.includes(',') ? v.replace(/\./g, '').replace(',', '.') : v);
 };
 const endereco = (f: FormData, p = 'end') =>
-  Object.fromEntries(['cep', 'logradouro', 'numero', 'complemento', 'bairro', 'cidade', 'uf'].map((k) => [k, txt(f, `${p}.${k}`)]));
+  Object.fromEntries(['cep', 'logradouro', 'numero', 'complemento', 'bairro', 'cidade', 'uf', 'ibge'].map((k) => [k, txt(f, `${p}.${k}`)]));
 
 async function enviar(path: string, method: 'POST' | 'PATCH', body: object, revalidar: string): Promise<Estado & { id?: string }> {
   try {
@@ -89,6 +89,7 @@ const servico = (f: FormData) => ({
   preco: numero(f, 'preco'),
   custo: numero(f, 'custo'),
   checklistModeloId: txt(f, 'checklistModeloId') || null,
+  codigoFiscal: txt(f, 'codigoFiscal') || null,
 });
 
 export async function criarServicoAction(_: Estado, f: FormData): Promise<Estado> {

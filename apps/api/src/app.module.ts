@@ -19,6 +19,7 @@ import { PdfModule } from './pdf/pdf.service';
 import { OrcamentosModule } from './orcamentos/orcamentos.controller';
 import { OsModule } from './os/os.controller';
 import { FinanceiroModule } from './financeiro/financeiro.controller';
+import { NfseModule } from './nfse/nfse.controller';
 import { JwtAuthGuard, RolesGuard } from './common/auth.guards';
 import { erroValidacao } from './common/validacao';
 import { HttpExceptionFilter } from './common/http-exception.filter';
@@ -58,6 +59,7 @@ const TESTE = process.env.NODE_ENV === 'test';
     OrcamentosModule,
     OsModule,
     FinanceiroModule,
+    NfseModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

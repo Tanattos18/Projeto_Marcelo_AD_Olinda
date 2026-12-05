@@ -51,3 +51,31 @@ export async function criarClienteCompleto(prisma: PrismaService, cpfCnpj = '529
   const equipamento = await prisma.equipamento.create({ data: { localId: local.id, tipo: 'Split' } });
   return { cliente, local, equipamento };
 }
+
+export const PNG_1PX = Buffer.from(
+  '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082',
+  'hex',
+);
+
+let horaLivre = 6;
+/** Chamado + OS com os itens dados, executada e finalizada pelo técnico. Precisa dos perfis atendente e tecnico. */
+export async function osFinalizada(
+  ctx: Awaited<ReturnType<typeof montarApp>>,
+  clienteId: string,
+  itens: { tipo: 'servico' | 'peca'; servicoId?: string; pecaId?: string; qtd: number }[],
+) {
+  const { http, como, prisma, ids } = ctx;
+  const tecnico =
+    (await prisma.tecnico.findUnique({ where: { usuarioId: ids.tecnico } })) ??
+    (await prisma.tecnico.create({ data: { usuarioId: ids.tecnico, especialidades: [], custoHora: 50, comissaoPct: 10 } }));
+  const amanha = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+  const chamado = (await http.post('/v1/chamados').set(como('atendente')).send({ clienteId, descricao: 'Atendimento de teste', prioridade: 'media', origem: 'telefone' }).expect(201)).body;
+  const os = (await http.post('/v1/os').set(como('atendente')).send({ chamadoId: chamado.id, itens }).expect(201)).body;
+  const hora = String(horaLivre++).padStart(2, '0');
+  await http.patch(`/v1/os/${os.id}/agendar`).set(como('atendente')).send({ tecnicoId: tecnico.id, agendadoPara: `${amanha}T${hora}:00:00-03:00`, duracaoMin: 30 }).expect(200);
+  await http.post(`/v1/os/${os.id}/iniciar`).set(como('tecnico')).expect(201);
+  await http.patch(`/v1/os/${os.id}/laudo`).set(como('tecnico')).send({ diagnostico: 'Diagnóstico', solucao: 'Solução' }).expect(200);
+  await http.post(`/v1/os/${os.id}/assinatura`).set(como('tecnico')).field('nome', 'Cliente').attach('assinatura', PNG_1PX, { filename: 'a.png', contentType: 'image/png' }).expect(201);
+  await http.post(`/v1/os/${os.id}/finalizar`).set(como('tecnico')).expect(201);
+  return os.id as string;
+}

@@ -31,6 +31,8 @@ export class EnderecoDto {
   @IsString() @Length(1, 100) cidade: string;
   @Transform(({ value }) => String(value ?? '').toUpperCase()) @Length(2, 2) uf: string;
   @SoDigitos() @Matches(/^\d{8}$/, { message: 'CEP deve ter 8 dígitos' }) cep: string;
+  /** Código IBGE do município (vem da busca de CEP; usado na NFS-e). */
+  @IsOptional() @VazioUndefined() @Matches(/^\d{7}$/) ibge?: string;
 }
 
 export class ListagemQuery {

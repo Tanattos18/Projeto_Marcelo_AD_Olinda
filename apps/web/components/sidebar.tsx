@@ -24,7 +24,7 @@ const ITENS: Item[] = [
   { href: '/checklists', label: 'Checklists', icon: ListChecks },
   { href: '/estoque', label: 'Estoque', icon: Boxes },
   { href: '/financeiro', label: 'Financeiro', icon: Wallet, perfis: ['admin', 'gestor', 'financeiro', 'tecnico'] },
-  { href: '/nfse', label: 'NFS-e', icon: Receipt, fatia: 'F9' },
+  { href: '/nfse', label: 'NFS-e', icon: Receipt, perfis: ['admin', 'gestor', 'financeiro', 'atendente'] },
   { href: '/whatsapp', label: 'WhatsApp', icon: MessageCircle, fatia: 'F10' },
   { href: '/relatorios', label: 'Relatórios', icon: BarChart3, fatia: 'F13' },
   { href: '/usuarios', label: 'Usuários', icon: Users, perfis: ['admin'] },

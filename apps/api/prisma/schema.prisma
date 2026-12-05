@@ -103,6 +103,8 @@ model EmpresaConfig {
   regraComissaoJson  Json?    @map("regra_comissao_json")
   /// Horas de SLA por prioridade: { baixa, media, alta, urgente }.
   slaJson            Json     @default("{\"baixa\":72,\"media\":48,\"alta\":24,\"urgente\":4}") @map("sla_json")
+  /// Fiscal da NFS-e: { optanteSimples, aliquotaIss, codigoTributarioMunicipio?, incluirPecas }.
+  nfseJson           Json?    @map("nfse_json")
   criadoPor          String?  @map("criado_por") @db.Uuid
   alteradoPor        String?  @map("alterado_por") @db.Uuid
   criadoEm           DateTime @default(now()) @map("criado_em")
@@ -161,6 +163,7 @@ model Cliente {
   locais   Local[]
   convites PortalConvite[]
   chamados Chamado[]
+  notas    Nfse[]
 
   @@index([nome])
   @@map("cliente")
@@ -212,6 +215,8 @@ model Equipamento {
 
 model Servico {
   id                String   @id @default(uuid()) @db.Uuid
+  /// Item da lista de serviços (LC 116), ex.: 14.01 — exigido para emitir NFS-e (RN-REF-007).
+  codigoFiscal      String?  @map("codigo_fiscal")
   /// Checklist aplicado nas OS que têm este serviço (RF-REF-015).
   checklistModeloId String?  @map("checklist_modelo_id") @db.Uuid
   codigo            String   @unique
@@ -515,6 +520,7 @@ model Os {
   reaberturas  OsReabertura[]
   movimentos   MovEstoque[]
   contas       ContaReceber[]
+  notas        Nfse[]
   comissoes    Comissao[]
 
   @@index([chamadoId])
@@ -704,4 +710,47 @@ model Comissao {
 
   @@index([competencia, usuarioId])
   @@map("comissao")
+}
+
+enum StatusNfse {
+  processando
+  autorizada
+  erro
+  cancelada
+
+  @@map("status_nfse")
+}
+
+/// NFS-e emitida por OS ou avulsa (RF-REF-024).
+model Nfse {
+  id                String     @id @default(uuid()) @db.Uuid
+  /// Referência única enviada ao provedor (idempotência).
+  referencia        String     @unique
+  provider          String
+  osId              String?    @map("os_id") @db.Uuid
+  clienteId         String     @map("cliente_id") @db.Uuid
+  valor             Decimal    @db.Decimal(12, 2)
+  discriminacao     String
+  codigoFiscal      String     @map("codigo_fiscal")
+  status            StatusNfse @default(processando)
+  numero            String?
+  serie             String?
+  codigoVerificacao String?    @map("codigo_verificacao")
+  emitidaEm         DateTime?  @map("emitida_em")
+  xmlUrl            String?    @map("xml_url")
+  pdfUrl            String?    @map("pdf_url")
+  mensagemErro      String?    @map("mensagem_erro")
+  canceladaMotivo   String?    @map("cancelada_motivo")
+  canceladaEm       DateTime?  @map("cancelada_em")
+  criadoPor         String?    @map("criado_por") @db.Uuid
+  alteradoPor       String?    @map("alterado_por") @db.Uuid
+  criadoEm          DateTime   @default(now()) @map("criado_em")
+  alteradoEm        DateTime   @updatedAt @map("alterado_em")
+
+  os      Os?     @relation(fields: [osId], references: [id])
+  cliente Cliente @relation(fields: [clienteId], references: [id])
+
+  @@index([osId])
+  @@index([clienteId])
+  @@map("nfse")
 }
