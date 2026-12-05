@@ -9,3 +9,7 @@ coverage
 next-env.d.ts
 apps/api/storage
 apps/api/storage-test
+apps/mobile/.env
+apps/mobile/.expo
+apps/mobile/android
+apps/mobile/ios

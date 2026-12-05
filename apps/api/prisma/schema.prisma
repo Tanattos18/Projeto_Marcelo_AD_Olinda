@@ -837,3 +837,17 @@ model WaMensagem {
   @@index([osId])
   @@map("wa_mensagem")
 }
+
+/// Mutações já processadas do app do técnico: reenvio com o mesmo id não executa de novo (F12).
+model AppMutacao {
+  id           String   @id
+  usuarioId    String   @map("usuario_id") @db.Uuid
+  tipo         String
+  osId         String   @map("os_id") @db.Uuid
+  ok           Boolean
+  erro         String?
+  processadaEm DateTime @default(now()) @map("processada_em")
+
+  @@index([usuarioId, processadaEm])
+  @@map("app_mutacao")
+}

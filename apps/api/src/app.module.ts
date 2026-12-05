@@ -23,6 +23,7 @@ import { NfseModule } from './nfse/nfse.controller';
 import { DocumentosModule } from './documentos/documentos.service';
 import { WhatsAppModule } from './whatsapp/whatsapp.controller';
 import { PortalModule } from './portal/portal.controller';
+import { AppTecnicoModule } from './app-tecnico/app-tecnico.controller';
 import { JwtAuthGuard, RolesGuard } from './common/auth.guards';
 import { erroValidacao } from './common/validacao';
 import { HttpExceptionFilter } from './common/http-exception.filter';
@@ -66,6 +67,7 @@ const TESTE = process.env.NODE_ENV === 'test';
     DocumentosModule,
     WhatsAppModule,
     PortalModule,
+    AppTecnicoModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
