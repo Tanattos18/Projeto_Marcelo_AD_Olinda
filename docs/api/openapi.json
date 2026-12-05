@@ -2872,6 +2872,121 @@
           "Portal"
         ]
       }
+    },
+    "/v1/app/os": {
+      "get": {
+        "operationId": "AppTecnicoController_download",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AppTecnico"
+        ]
+      }
+    },
+    "/v1/app/mutacoes": {
+      "post": {
+        "operationId": "AppTecnicoController_mutacoes",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MutacoesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AppTecnico"
+        ]
+      }
+    },
+    "/v1/relatorios/painel": {
+      "get": {
+        "operationId": "RelatoriosController_painel",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Relatorios"
+        ]
+      }
+    },
+    "/v1/relatorios/os": {
+      "get": {
+        "operationId": "RelatoriosController_os",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Relatorios"
+        ]
+      }
+    },
+    "/v1/relatorios/faturamento": {
+      "get": {
+        "operationId": "RelatoriosController_faturamento",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Relatorios"
+        ]
+      }
+    },
+    "/v1/relatorios/sla": {
+      "get": {
+        "operationId": "RelatoriosController_sla",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Relatorios"
+        ]
+      }
+    },
+    "/v1/relatorios/pecas": {
+      "get": {
+        "operationId": "RelatoriosController_pecas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Relatorios"
+        ]
+      }
     }
   },
   "info": {
@@ -3084,6 +3199,10 @@
         "properties": {}
       },
       "AbrirChamadoDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "MutacoesDto": {
         "type": "object",
         "properties": {}
       }
