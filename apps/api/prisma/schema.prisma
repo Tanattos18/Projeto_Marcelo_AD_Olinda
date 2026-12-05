@@ -33,6 +33,7 @@ model Usuario {
 
   refreshTokens RefreshToken[]
   resetTokens   SenhaResetToken[]
+  tecnico       Tecnico?
 
   @@map("usuario")
 }
@@ -107,7 +108,7 @@ model EmpresaConfig {
   @@map("empresa_config")
 }
 
-/// Esqueleto (F1). FK para cliente entra na F2; aceite do convite na F11.
+/// Esqueleto (F1). Aceite do convite na F11.
 model PortalConvite {
   id          String    @id @default(uuid()) @db.Uuid
   clienteId   String    @map("cliente_id") @db.Uuid
@@ -120,6 +121,136 @@ model PortalConvite {
   criadoEm    DateTime  @default(now()) @map("criado_em")
   alteradoEm  DateTime  @updatedAt @map("alterado_em")
 
+  cliente Cliente @relation(fields: [clienteId], references: [id])
+
   @@index([clienteId])
   @@map("portal_convite")
+}
+
+enum TipoPessoa {
+  PF
+  PJ
+
+  @@map("tipo_pessoa")
+}
+
+model Cliente {
+  id                       String     @id @default(uuid()) @db.Uuid
+  tipo                     TipoPessoa
+  /// Nome (PF) ou razão social (PJ).
+  nome                     String
+  nomeFantasia             String?    @map("nome_fantasia")
+  /// Só dígitos.
+  cpfCnpj                  String     @unique @map("cpf_cnpj")
+  email                    String?
+  telefone                 String?
+  enderecoJson             Json       @map("endereco_json")
+  obs                      String?
+  /// LGPD: consentimento para receber comunicações (WhatsApp/e-mail).
+  consentimentoComunicacao Boolean    @default(false) @map("consentimento_comunicacao")
+  consentimentoEm          DateTime?  @map("consentimento_em")
+  ativo                    Boolean    @default(true)
+  criadoPor                String?    @map("criado_por") @db.Uuid
+  alteradoPor              String?    @map("alterado_por") @db.Uuid
+  criadoEm                 DateTime   @default(now()) @map("criado_em")
+  alteradoEm               DateTime   @updatedAt @map("alterado_em")
+
+  locais   Local[]
+  convites PortalConvite[]
+
+  @@index([nome])
+  @@map("cliente")
+}
+
+model Local {
+  id           String   @id @default(uuid()) @db.Uuid
+  clienteId    String   @map("cliente_id") @db.Uuid
+  apelido      String
+  enderecoJson Json     @map("endereco_json")
+  contato      String?
+  /// Instruções de acesso (portaria, horário, chave...).
+  acesso       String?
+  ativo        Boolean  @default(true)
+  criadoPor    String?  @map("criado_por") @db.Uuid
+  alteradoPor  String?  @map("alterado_por") @db.Uuid
+  criadoEm     DateTime @default(now()) @map("criado_em")
+  alteradoEm   DateTime @updatedAt @map("alterado_em")
+
+  cliente      Cliente       @relation(fields: [clienteId], references: [id])
+  equipamentos Equipamento[]
+
+  @@index([clienteId])
+  @@map("local")
+}
+
+model Equipamento {
+  id          String    @id @default(uuid()) @db.Uuid
+  localId     String    @map("local_id") @db.Uuid
+  tipo        String
+  marca       String?
+  modelo      String?
+  serie       String?
+  capacidade  String?
+  garantiaFim DateTime? @map("garantia_fim") @db.Date
+  ativo       Boolean   @default(true)
+  criadoPor   String?   @map("criado_por") @db.Uuid
+  alteradoPor String?   @map("alterado_por") @db.Uuid
+  criadoEm    DateTime  @default(now()) @map("criado_em")
+  alteradoEm  DateTime  @updatedAt @map("alterado_em")
+
+  local Local @relation(fields: [localId], references: [id])
+
+  @@index([localId])
+  @@map("equipamento")
+}
+
+model Servico {
+  id          String   @id @default(uuid()) @db.Uuid
+  codigo      String   @unique
+  descricao   String
+  preco       Decimal  @db.Decimal(12, 2)
+  custo       Decimal  @db.Decimal(12, 2)
+  ativo       Boolean  @default(true)
+  criadoPor   String?  @map("criado_por") @db.Uuid
+  alteradoPor String?  @map("alterado_por") @db.Uuid
+  criadoEm    DateTime @default(now()) @map("criado_em")
+  alteradoEm  DateTime @updatedAt @map("alterado_em")
+
+  @@map("servico")
+}
+
+model Peca {
+  id           String   @id @default(uuid()) @db.Uuid
+  codigo       String   @unique
+  descricao    String
+  unidade      String
+  preco        Decimal  @db.Decimal(12, 2)
+  custo        Decimal  @db.Decimal(12, 2)
+  /// Só muda por movimentação de estoque (F7).
+  estoqueAtual Decimal  @default(0) @map("estoque_atual") @db.Decimal(12, 3)
+  estoqueMin   Decimal  @default(0) @map("estoque_min") @db.Decimal(12, 3)
+  ativo        Boolean  @default(true)
+  criadoPor    String?  @map("criado_por") @db.Uuid
+  alteradoPor  String?  @map("alterado_por") @db.Uuid
+  criadoEm     DateTime @default(now()) @map("criado_em")
+  alteradoEm   DateTime @updatedAt @map("alterado_em")
+
+  @@map("peca")
+}
+
+model Tecnico {
+  id             String   @id @default(uuid()) @db.Uuid
+  usuarioId      String   @unique @map("usuario_id") @db.Uuid
+  especialidades String[]
+  custoHora      Decimal  @map("custo_hora") @db.Decimal(12, 2)
+  comissaoPct    Decimal  @map("comissao_pct") @db.Decimal(5, 2)
+  ativo          Boolean  @default(true)
+  criadoPor      String?  @map("criado_por") @db.Uuid
+  alteradoPor    String?  @map("alterado_por") @db.Uuid
+  criadoEm       DateTime @default(now()) @map("criado_em")
+  alteradoEm     DateTime @updatedAt @map("alterado_em")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@map("tecnico")
 }

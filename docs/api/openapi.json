@@ -331,6 +331,477 @@
           "PortalConvites"
         ]
       }
+    },
+    "/v1/clientes": {
+      "get": {
+        "operationId": "ClientesController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Clientes"
+        ]
+      },
+      "post": {
+        "operationId": "ClientesController_criar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClienteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Clientes"
+        ]
+      }
+    },
+    "/v1/clientes/{id}": {
+      "get": {
+        "operationId": "ClientesController_obter",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Clientes"
+        ]
+      },
+      "patch": {
+        "operationId": "ClientesController_alterar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlterarClienteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Clientes"
+        ]
+      }
+    },
+    "/v1/clientes/{id}/locais": {
+      "post": {
+        "operationId": "ClientesController_criarLocal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Clientes"
+        ]
+      }
+    },
+    "/v1/locais/{id}": {
+      "patch": {
+        "operationId": "ClientesController_alterarLocal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlterarLocalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Clientes"
+        ]
+      }
+    },
+    "/v1/locais/{id}/equipamentos": {
+      "post": {
+        "operationId": "ClientesController_criarEquipamento",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipamentoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Clientes"
+        ]
+      }
+    },
+    "/v1/equipamentos/{id}": {
+      "patch": {
+        "operationId": "ClientesController_alterarEquipamento",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlterarEquipamentoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Clientes"
+        ]
+      }
+    },
+    "/v1/servicos": {
+      "get": {
+        "operationId": "CatalogoController_listarServicos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Catalogo"
+        ]
+      },
+      "post": {
+        "operationId": "CatalogoController_criarServico",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServicoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Catalogo"
+        ]
+      }
+    },
+    "/v1/servicos/{id}": {
+      "patch": {
+        "operationId": "CatalogoController_alterarServico",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlterarServicoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Catalogo"
+        ]
+      }
+    },
+    "/v1/pecas": {
+      "get": {
+        "operationId": "CatalogoController_listarPecas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Catalogo"
+        ]
+      },
+      "post": {
+        "operationId": "CatalogoController_criarPeca",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PecaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Catalogo"
+        ]
+      }
+    },
+    "/v1/pecas/{id}": {
+      "patch": {
+        "operationId": "CatalogoController_alterarPeca",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlterarPecaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Catalogo"
+        ]
+      }
+    },
+    "/v1/tecnicos": {
+      "get": {
+        "operationId": "TecnicosController_listar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Tecnicos"
+        ]
+      },
+      "post": {
+        "operationId": "TecnicosController_criar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TecnicoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Tecnicos"
+        ]
+      }
+    },
+    "/v1/tecnicos/usuarios-disponiveis": {
+      "get": {
+        "operationId": "TecnicosController_disponiveis",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Tecnicos"
+        ]
+      }
+    },
+    "/v1/tecnicos/{id}": {
+      "patch": {
+        "operationId": "TecnicosController_alterar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlterarTecnicoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Tecnicos"
+        ]
+      }
     }
   },
   "info": {
@@ -379,6 +850,54 @@
         "properties": {}
       },
       "CriarConviteDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ClienteDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AlterarClienteDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "LocalDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AlterarLocalDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "EquipamentoDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AlterarEquipamentoDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ServicoDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AlterarServicoDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "PecaDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AlterarPecaDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "TecnicoDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AlterarTecnicoDto": {
         "type": "object",
         "properties": {}
       }

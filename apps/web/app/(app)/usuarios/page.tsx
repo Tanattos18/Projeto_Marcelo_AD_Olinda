@@ -50,7 +50,7 @@ export default async function UsuariosPage() {
 
       <Card>
         <h2 className="mb-4 font-medium">Novo usuário</h2>
-        <Form action={criarUsuarioAction} enviar="Criar usuário">
+        <Form action={criarUsuarioAction} limpar enviar="Criar usuário">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="nome">Nome</Label>

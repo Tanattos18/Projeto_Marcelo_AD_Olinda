@@ -1,0 +1,128 @@
+'use server';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { api, mensagemErro } from '@/lib/api';
+import type { Estado } from '@/app/actions';
+
+const txt = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
+/** Aceita "1.234,56" ou "1234.56". */
+const numero = (f: FormData, k: string) => {
+  const v = txt(f, k);
+  return Number(v.includes(',') ? v.replace(/\./g, '').replace(',', '.') : v);
+};
+const endereco = (f: FormData, p = 'end') =>
+  Object.fromEntries(['cep', 'logradouro', 'numero', 'complemento', 'bairro', 'cidade', 'uf'].map((k) => [k, txt(f, `${p}.${k}`)]));
+
+async function enviar(path: string, method: 'POST' | 'PATCH', body: object, revalidar: string): Promise<Estado & { id?: string }> {
+  try {
+    const r = await api<{ id: string }>(path, { method, body: JSON.stringify(body) });
+    revalidatePath(revalidar);
+    return { ok: 'Salvo.', id: r.id };
+  } catch (e) {
+    return { erro: mensagemErro(e) };
+  }
+}
+
+// ---- Clientes ----
+const cliente = (f: FormData) => ({
+  nome: txt(f, 'nome'),
+  nomeFantasia: txt(f, 'nomeFantasia'),
+  cpfCnpj: txt(f, 'cpfCnpj'),
+  email: txt(f, 'email'),
+  telefone: txt(f, 'telefone'),
+  obs: txt(f, 'obs'),
+  consentimentoComunicacao: f.get('consentimentoComunicacao') === 'on',
+  enderecoJson: endereco(f),
+});
+
+export async function criarClienteAction(_: Estado, f: FormData): Promise<Estado> {
+  const r = await enviar('/clientes', 'POST', cliente(f), '/clientes');
+  if (r.erro) return r;
+  redirect(`/clientes/${r.id}`);
+}
+
+export async function alterarClienteAction(_: Estado, f: FormData): Promise<Estado> {
+  return enviar(`/clientes/${txt(f, 'id')}`, 'PATCH', { ...cliente(f), ativo: f.get('ativo') === 'on' }, '/clientes');
+}
+
+const local = (f: FormData) => ({
+  apelido: txt(f, 'apelido'),
+  contato: txt(f, 'contato'),
+  acesso: txt(f, 'acesso'),
+  enderecoJson: endereco(f),
+});
+
+export async function criarLocalAction(_: Estado, f: FormData): Promise<Estado> {
+  return enviar(`/clientes/${txt(f, 'clienteId')}/locais`, 'POST', local(f), `/clientes/${txt(f, 'clienteId')}`);
+}
+
+export async function alterarLocalAction(_: Estado, f: FormData): Promise<Estado> {
+  return enviar(`/locais/${txt(f, 'id')}`, 'PATCH', { ...local(f), ativo: f.get('ativo') === 'on' }, `/clientes/${txt(f, 'clienteId')}`);
+}
+
+const equipamento = (f: FormData) => ({
+  tipo: txt(f, 'tipo'),
+  marca: txt(f, 'marca'),
+  modelo: txt(f, 'modelo'),
+  serie: txt(f, 'serie'),
+  capacidade: txt(f, 'capacidade'),
+  garantiaFim: txt(f, 'garantiaFim'),
+});
+
+export async function criarEquipamentoAction(_: Estado, f: FormData): Promise<Estado> {
+  return enviar(`/locais/${txt(f, 'localId')}/equipamentos`, 'POST', equipamento(f), `/clientes/${txt(f, 'clienteId')}`);
+}
+
+export async function alterarEquipamentoAction(_: Estado, f: FormData): Promise<Estado> {
+  return enviar(
+    `/equipamentos/${txt(f, 'id')}`,
+    'PATCH',
+    { ...equipamento(f), ativo: f.get('ativo') === 'on' },
+    `/clientes/${txt(f, 'clienteId')}`,
+  );
+}
+
+// ---- Catálogo ----
+const servico = (f: FormData) => ({
+  codigo: txt(f, 'codigo'),
+  descricao: txt(f, 'descricao'),
+  preco: numero(f, 'preco'),
+  custo: numero(f, 'custo'),
+});
+
+export async function criarServicoAction(_: Estado, f: FormData): Promise<Estado> {
+  return enviar('/servicos', 'POST', servico(f), '/servicos');
+}
+export async function alterarServicoAction(_: Estado, f: FormData): Promise<Estado> {
+  return enviar(`/servicos/${txt(f, 'id')}`, 'PATCH', { ...servico(f), ativo: f.get('ativo') === 'on' }, '/servicos');
+}
+
+const peca = (f: FormData) => ({
+  codigo: txt(f, 'codigo'),
+  descricao: txt(f, 'descricao'),
+  unidade: txt(f, 'unidade'),
+  preco: numero(f, 'preco'),
+  custo: numero(f, 'custo'),
+  estoqueMin: numero(f, 'estoqueMin'),
+});
+
+export async function criarPecaAction(_: Estado, f: FormData): Promise<Estado> {
+  return enviar('/pecas', 'POST', peca(f), '/pecas');
+}
+export async function alterarPecaAction(_: Estado, f: FormData): Promise<Estado> {
+  return enviar(`/pecas/${txt(f, 'id')}`, 'PATCH', { ...peca(f), ativo: f.get('ativo') === 'on' }, '/pecas');
+}
+
+// ---- Técnicos ----
+const tecnico = (f: FormData) => ({
+  especialidades: txt(f, 'especialidades').split(','),
+  custoHora: numero(f, 'custoHora'),
+  comissaoPct: numero(f, 'comissaoPct'),
+});
+
+export async function criarTecnicoAction(_: Estado, f: FormData): Promise<Estado> {
+  return enviar('/tecnicos', 'POST', { ...tecnico(f), usuarioId: txt(f, 'usuarioId') }, '/tecnicos');
+}
+export async function alterarTecnicoAction(_: Estado, f: FormData): Promise<Estado> {
+  return enviar(`/tecnicos/${txt(f, 'id')}`, 'PATCH', { ...tecnico(f), ativo: f.get('ativo') === 'on' }, '/tecnicos');
+}

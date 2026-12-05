@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import {
   BarChart3, Boxes, CalendarDays, ClipboardList, FileText, LayoutDashboard, Menu, MessageCircle,
-  Receipt, Settings, Users, Wallet, Wrench, X, Building2, Snowflake,
+  Receipt, Settings, Users, Wallet, Wrench, X, Building2, Snowflake, Hammer, Package, HardHat,
 } from 'lucide-react';
 import type { Perfil } from '@refrigeracao/shared';
 import { cn } from './ui';
@@ -13,11 +13,14 @@ type Item = { href: string; label: string; icon: typeof Users; perfis?: Perfil[]
 
 const ITENS: Item[] = [
   { href: '/', label: 'Início', icon: LayoutDashboard },
+  { href: '/clientes', label: 'Clientes', icon: Building2 },
   { href: '/chamados', label: 'Chamados', icon: ClipboardList, fatia: 'F3' },
   { href: '/orcamentos', label: 'Orçamentos', icon: FileText, fatia: 'F4' },
   { href: '/os', label: 'Ordens de serviço', icon: Wrench, fatia: 'F5' },
   { href: '/agenda', label: 'Agenda', icon: CalendarDays, fatia: 'F5' },
-  { href: '/clientes', label: 'Clientes', icon: Building2, fatia: 'F2' },
+  { href: '/servicos', label: 'Serviços', icon: Hammer },
+  { href: '/pecas', label: 'Peças', icon: Package },
+  { href: '/tecnicos', label: 'Técnicos', icon: HardHat },
   { href: '/estoque', label: 'Estoque', icon: Boxes, fatia: 'F7' },
   { href: '/financeiro', label: 'Financeiro', icon: Wallet, fatia: 'F8' },
   { href: '/nfse', label: 'NFS-e', icon: Receipt, fatia: 'F9' },

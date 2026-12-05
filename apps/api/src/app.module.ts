@@ -1,4 +1,4 @@
-import { HttpStatus, INestApplication, Module, ValidationPipe } from '@nestjs/common';
+import { INestApplication, Module, ValidationPipe } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
@@ -9,8 +9,11 @@ import { AuthModule } from './auth/auth.controller';
 import { UsuariosModule } from './usuarios/usuarios.controller';
 import { EmpresaConfigModule } from './empresa-config/empresa-config.controller';
 import { PortalConvitesModule } from './portal-convites/portal-convites.controller';
+import { ClientesModule } from './clientes/clientes.controller';
+import { CatalogoModule } from './catalogo/catalogo.controller';
+import { TecnicosModule } from './tecnicos/tecnicos.controller';
 import { JwtAuthGuard, RolesGuard } from './common/auth.guards';
-import { AppError } from './common/app-error';
+import { erroValidacao } from './common/validacao';
 import { HttpExceptionFilter } from './common/http-exception.filter';
 import { requestContextMiddleware } from './common/request-context';
 
@@ -38,6 +41,9 @@ const TESTE = process.env.NODE_ENV === 'test';
     UsuariosModule,
     EmpresaConfigModule,
     PortalConvitesModule,
+    ClientesModule,
+    CatalogoModule,
+    TecnicosModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
@@ -59,13 +65,7 @@ export function configurarApp(app: INestApplication) {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
-      exceptionFactory: (erros) =>
-        new AppError(
-          HttpStatus.BAD_REQUEST,
-          'VALIDATION_ERROR',
-          'Dados inválidos.',
-          erros.map((e) => ({ campo: e.property, erros: Object.values(e.constraints ?? {}) })),
-        ),
+      exceptionFactory: erroValidacao,
     }),
   );
 }

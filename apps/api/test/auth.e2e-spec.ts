@@ -4,6 +4,7 @@ import request from 'supertest';
 import { AppModule, configurarApp } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { MailService, hashSenha } from '../src/auth/auth.service';
+import { limparBanco } from './helpers';
 
 const SENHA = 'Senha@1234';
 const mail = { links: [] as string[], enviarRecuperacao: async (_e: string, link: string) => void mail.links.push(link) };
@@ -27,11 +28,7 @@ describe('Auth / RBAC / Auditoria (e2e)', () => {
     http = request(app.getHttpServer());
     prisma = app.get(PrismaService);
 
-    // Trava de segurança: só limpa banco cujo nome termina em _test.
-    if (!/_test(\?|$)/.test(process.env.DATABASE_URL ?? '')) throw new Error('e2e só roda em banco *_test');
-    await prisma.$executeRawUnsafe(
-      'TRUNCATE usuario, refresh_token, senha_reset_token, audit_log, empresa_config, portal_convite CASCADE',
-    );
+    await limparBanco(prisma);
 
     const senhaHash = await hashSenha(SENHA);
     await prisma.usuario.createMany({
@@ -189,10 +186,13 @@ describe('Auth / RBAC / Auditoria (e2e)', () => {
   describe('convite do portal (esqueleto)', () => {
     it('gera link de uso único válido por 7 dias; token inválido → 410', async () => {
       const adm = await tokenDe('admin@t.local');
+      const cliente = await prisma.cliente.create({
+        data: { tipo: 'PF', nome: 'Cliente', cpfCnpj: '52998224725', enderecoJson: {} },
+      });
       const r = await http
         .post('/v1/portal-convites')
         .set('Authorization', `Bearer ${adm}`)
-        .send({ clienteId: '00000000-0000-4000-8000-000000000001', email: 'Cliente@x.com' })
+        .send({ clienteId: cliente.id, email: 'Cliente@x.com' })
         .expect(201);
       const dias = (new Date(r.body.expiraEm).getTime() - Date.now()) / 86_400_000;
       expect(dias).toBeGreaterThan(6.9);

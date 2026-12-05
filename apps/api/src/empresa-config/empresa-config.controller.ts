@@ -1,24 +1,15 @@
 import { Body, Controller, Get, Module, Put } from '@nestjs/common';
 import { Type } from 'class-transformer';
-import { IsEmail, IsOptional, IsString, Length, Matches, ValidateNested } from 'class-validator';
+import { IsEmail, IsOptional, IsString, Matches, ValidateNested } from 'class-validator';
+import { EnderecoDto, SoDigitos } from '../common/dtos';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { Roles, UsuarioAtual, UsuarioJwt } from '../common/auth.decorators';
 
-class EnderecoDto {
-  @IsString() logradouro: string;
-  @IsString() numero: string;
-  @IsOptional() @IsString() complemento?: string;
-  @IsString() bairro: string;
-  @IsString() cidade: string;
-  @IsString() @Length(2, 2) uf: string;
-  @Matches(/^\d{8}$/, { message: 'cep deve ter 8 dígitos' }) cep: string;
-}
-
 class EmpresaConfigDto {
   @IsString() razaoSocial: string;
   @IsString() nomeFantasia: string;
-  @Matches(/^\d{14}$/, { message: 'cnpj deve ter 14 dígitos' }) cnpj: string;
+  @SoDigitos() @Matches(/^\d{14}$/, { message: 'cnpj deve ter 14 dígitos' }) cnpj: string;
   @IsOptional() @IsString() inscricaoMunicipal?: string;
   @IsOptional() @IsEmail() email?: string;
   @IsOptional() @IsString() telefone?: string;

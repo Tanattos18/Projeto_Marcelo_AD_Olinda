@@ -1,0 +1,16 @@
+import type { Perfil } from '@refrigeracao/shared';
+
+const brlFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+export const brl = (v: string | number) => brlFmt.format(Number(v));
+export const num = (v: string | number) => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+export const dataBR = (v?: string | null) => (v ? new Date(v).toLocaleDateString('pt-BR', { timeZone: 'UTC' }) : '—');
+
+/** Mesmas regras de escrita da API, só para esconder botões que dariam 403. */
+export const PODE = {
+  clientes: ['admin', 'gestor', 'atendente'],
+  servicos: ['admin', 'gestor'],
+  pecas: ['admin', 'gestor', 'estoque'],
+  tecnicos: ['admin', 'gestor'],
+} satisfies Record<string, Perfil[]>;
+
+export const pode = (perfil: Perfil, recurso: keyof typeof PODE) => (PODE[recurso] as Perfil[]).includes(perfil);

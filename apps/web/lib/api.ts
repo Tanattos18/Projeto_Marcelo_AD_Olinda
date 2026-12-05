@@ -38,12 +38,28 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
+const ROTULOS: Record<string, string> = {
+  nome: 'Nome', email: 'E-mail', senha: 'Senha', novaSenha: 'Nova senha', perfil: 'Perfil', cpfCnpj: 'CPF/CNPJ',
+  cnpj: 'CNPJ', razaoSocial: 'Razão social', nomeFantasia: 'Nome fantasia', telefone: 'Telefone',
+  cep: 'CEP', logradouro: 'Logradouro', numero: 'Número', bairro: 'Bairro', cidade: 'Cidade', uf: 'UF',
+  apelido: 'Apelido', tipo: 'Tipo', garantiaFim: 'Garantia', codigo: 'Código', descricao: 'Descrição',
+  unidade: 'Unidade', preco: 'Preço', custo: 'Custo', estoqueMin: 'Estoque mínimo', custoHora: 'Custo/hora',
+  comissaoPct: 'Comissão', especialidades: 'Especialidades', usuarioId: 'Usuário',
+};
+/** "enderecoJson.cep" → "CEP". */
+const rotulo = (campo: string) => {
+  const ultimo = campo.split('.').pop()!;
+  return ROTULOS[ultimo] ?? ultimo;
+};
+
 /** Mensagem amigável a partir de um erro da API (inclui erros de validação por campo). */
 export function mensagemErro(e: unknown): string {
   if (!(e instanceof ApiErro)) throw e;
   if (e.body.code === 'TOO_MANY_REQUESTS') return 'Muitas tentativas. Aguarde um minuto.';
   const detalhes = Array.isArray(e.body.details)
-    ? (e.body.details as { erros: string[] }[]).flatMap((d) => d.erros).join('; ')
+    ? (e.body.details as { campo: string; erros: string[] }[])
+        .map((d) => `${rotulo(d.campo)}: ${d.erros.join(', ')}`)
+        .join('; ')
     : '';
   return detalhes ? `${e.body.message} ${detalhes}` : e.body.message;
 }
