@@ -239,7 +239,9 @@ async function main() {
       const cliente = um(clientes);
       const eq = um(cliente.equipamentos);
       const [descricao, diagnostico, solucao, codServ, codPecas] = um(PROBLEMAS);
-      const prioridade = um(['baixa', 'media', 'media', 'media', 'alta', 'alta', 'urgente'] as const);
+      // Em aberto só ontem/hoje e com prazo folgado: a demo mostra SLA saudável, com 1–2 alertas.
+      const recente = dia >= -1;
+      const prioridade = recente ? um(['baixa', 'baixa', 'media'] as const) : um(['baixa', 'media', 'media', 'media', 'alta', 'alta', 'urgente'] as const);
       const aberto = em(dia, int(7, 17), int(0, 59));
       if (aberto > AGORA) continue;
       const ch = await prisma.chamado.create({
@@ -267,7 +269,6 @@ async function main() {
       const subtotal = itens.reduce((s, i) => s.add(new D(i.ref.preco).mul(i.qtd)), new D(0));
       const desconto = rnd() > 0.75 ? subtotal.mul(0.05).toDecimalPlaces(2) : new D(0);
 
-      const recente = dia >= -4;
       // Parte dos recentes ainda sem orçamento (aguardando triagem).
       if (recente && rnd() < 0.25) continue;
       const reprovado = !recente && rnd() < 0.08;
@@ -322,7 +323,7 @@ async function main() {
         data: { aprovadoEm, aprovadoPor: portal ? admin.id : atendente, aprovadoVia: portal ? 'portal' : 'interno', aprovadoIp: portal ? `177.${int(10, 250)}.${int(0, 255)}.${int(1, 254)}` : null },
       });
       // Recentes: atendimento nos próximos dias (agenda da semana).
-      let diaAg = recente ? int(1, 5) : dia + (prioridade === 'urgente' ? 0 : int(prioridade === 'alta' ? 0 : 1, 2));
+      let diaAg = recente ? int(1, 4) : dia + (prioridade === 'urgente' ? 0 : int(prioridade === 'alta' ? 0 : 1, 2));
       let v = vaga(diaAg);
       while (!v) v = vaga(++diaAg);
       const inicio = em(diaAg, v.hora);
