@@ -11,7 +11,10 @@ export async function middleware(req: NextRequest) {
 
   const rt = req.cookies.get('rt')?.value;
   const paraLogin = () => {
-    const r = NextResponse.redirect(new URL('/login', req.url));
+    // Atrás do Caddy, req.url traz o endereço interno (localhost:3434); o domínio público vem nos X-Forwarded-*.
+    const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host');
+    const origem = host ? `${req.headers.get('x-forwarded-proto') ?? 'http'}://${host}` : req.nextUrl.origin;
+    const r = NextResponse.redirect(new URL('/login', origem));
     r.cookies.delete('rt');
     return r;
   };
